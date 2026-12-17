@@ -1,0 +1,27 @@
+/*
+  Traject 1.1 (c) 2026 Kim Dongyoung. SIL Open Font License 1.1.
+  Asta Sans and Inter derived. See LICENSE.
+*/
+/* 제로 CLS 폴백. Traject가 내려받아지기 전 시스템 한글 서체를 Traject와 같은 줄 높이와 글줄 길이로 맞춘다.
+   사용: font-family: 'Traject', 'Traject Fallback', 'Traject Fallback Malgun', sans-serif;
+   'Traject Fallback'은 macOS와 iOS의 Apple SD Gothic Neo(실측), 'Traject Fallback Malgun'은 Windows의 맑은 고딕이다.
+   local() 서체가 없는 OS에서는 그 @font-face가 건너뛰어지고 다음 이름으로 넘어간다.
+   산출: Traject_1.1.ttf typo [1950, -494, 0] / UPM 2048, 한영 혼용 표본 224자 전진폭 비율.
+   맑은 고딕의 size-adjust는 Windows 실측 전 잠정값 100%(세로 3값은 줄 상자를 Traject와 같게 하는 정확한 값) */
+@font-face {
+  font-family: 'Traject Fallback';
+  src: local('Apple SD Gothic Neo'), local('AppleSDGothicNeo-Regular');
+  size-adjust: 100.82%;
+  ascent-override: 94.44%;
+  descent-override: 23.92%;
+  line-gap-override: 0.00%;
+}
+
+@font-face {
+  font-family: 'Traject Fallback Malgun';
+  src: local('Malgun Gothic'), local('MalgunGothic'), local('맑은 고딕');
+  size-adjust: 100.00%;
+  ascent-override: 95.21%;
+  descent-override: 24.12%;
+  line-gap-override: 0.00%;
+}

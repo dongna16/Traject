@@ -1,0 +1,58 @@
+/*
+  Traject 1.1 (c) 2026 Kim Dongyoung. SIL Open Font License 1.1.
+  Asta Sans and Inter derived. See LICENSE.
+*/
+/* 정적 6굵기 WOFF2(300 Light ~ 800 ExtraBold). 가변 폰트를 쓰지 않는 환경용 */
+/* 300 Light */
+@font-face {
+  font-family: 'Traject';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('./static/Traject-Light.woff2') format('woff2');
+}
+
+/* 400 Regular */
+@font-face {
+  font-family: 'Traject';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./static/Traject-Regular.woff2') format('woff2');
+}
+
+/* 500 Medium */
+@font-face {
+  font-family: 'Traject';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./static/Traject-Medium.woff2') format('woff2');
+}
+
+/* 600 SemiBold */
+@font-face {
+  font-family: 'Traject';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./static/Traject-SemiBold.woff2') format('woff2');
+}
+
+/* 700 Bold */
+@font-face {
+  font-family: 'Traject';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./static/Traject-Bold.woff2') format('woff2');
+}
+
+/* 800 ExtraBold */
+@font-face {
+  font-family: 'Traject';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('./static/Traject-ExtraBold.woff2') format('woff2');
+}

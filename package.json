@@ -1,0 +1,54 @@
+{
+  "name": "traject-font",
+  "version": "1.1.0",
+  "description": "Traject — Hangul & Latin variable sans-serif typeface for JECT",
+  "license": "OFL-1.1",
+  "author": "Kim Dongyoung",
+  "homepage": "https://github.com/dongna16/Traject",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dongna16/Traject.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dongna16/Traject/issues"
+  },
+  "keywords": [
+    "font",
+    "typeface",
+    "variable-font",
+    "hangul",
+    "korean",
+    "woff2",
+    "ject",
+    "traject"
+  ],
+  "style": "./web/traject-lite.css",
+  "files": [
+    "fonts",
+    "web",
+    "LICENSE",
+    "README.md",
+    "README.en.md",
+    "docs"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./web/traject-lite.css",
+    "./lite.css": "./web/traject-lite.css",
+    "./variable.css": "./web/traject.css",
+    "./static.css": "./web/traject-static.css",
+    "./dynamic-subset.css": "./web/dynamic-subset/traject-dynamic-subset.css",
+    "./fallback.css": "./web/traject-fallback.css",
+    "./web/*.css": "./web/*.css",
+    "./web/*.woff2": "./web/*.woff2",
+    "./web/static/*.woff2": "./web/static/*.woff2",
+    "./web/dynamic-subset/*.css": "./web/dynamic-subset/*.css",
+    "./web/dynamic-subset/*.woff2": "./web/dynamic-subset/*.woff2",
+    "./fonts/Traject_1.1.ttf": "./fonts/Traject_1.1.ttf",
+    "./fonts/static/*.ttf": "./fonts/static/*.ttf",
+    "./LICENSE": "./LICENSE",
+    "./package.json": "./package.json"
+  }
+}

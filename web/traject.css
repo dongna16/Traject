@@ -1,0 +1,12 @@
+/*
+  Traject 1.1 (c) 2026 Kim Dongyoung. SIL Open Font License 1.1.
+  Asta Sans and Inter derived. See LICENSE.
+*/
+/* 전체 가변 WOFF2 하나(문자 전체, 레이아웃 기능 전체) */
+@font-face {
+  font-family: 'Traject';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('./Traject_1.1.woff2') format('woff2');
+}
