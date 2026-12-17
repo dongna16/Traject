@@ -7,7 +7,7 @@
   <img width="100%" alt="Traject" src="./docs/images/header-light.svg">
 </picture>
 
-Traject is the custom typeface of JECT, a non-profit IT community dedicated to fostering collaboration and shared growth across the tech ecosystem—and carrying that value forward into the future. The name 'Traject' reflects JECT's commitment to charting its own trajectory forward.
+Traject is the custom typeface of JECT, a non-profit IT community.
 
 The family encompasses all 11,172 modern Hangul syllables alongside Latin letters, figures, and symbols—14,693 characters (14,782 glyphs) in total—and is distributed as both a single variable font and six static weights ranging from `300 (Light)` to `800 (ExtraBold)`.
 
