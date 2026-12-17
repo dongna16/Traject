@@ -40,17 +40,6 @@ Traject is an open-source derivative redesigned under the SIL Open Font License 
 
 For the complete OpenType feature reference and typesetting guidelines, see [Features](./docs/features.md) (in Korean).
 
-## What's new in 1.1
-
-Traject 1.1 leaves all 11,172 Hangul syllable outlines untouched while refining weight progression and symbol legibility for everyday UI and editorial typography.
-
-- **Balanced weight progression**: Intermediate weights 500, 600, and 700 have been remapped for an even visual cadence. Stepping from 300 to 800 now increments Hangul vertical stems by +50, +24.5, +24.5, +24.5, and +24.5 units, eliminating the steep jump between 700 and 800 in v1.0. Weights 300, 400, and 800 remain identical to v1.0.
-- **Single-bar Won sign (`₩`)**: Simplified from a double crossbar to a single bar so small UI labels stay crisp and open. At 16px, the narrowest internal counter more than doubles from 1.39px to 2.81px while preserving the exact advance width of v1.0, keeping existing currency layouts intact.
-- **Cohesive terminal geometry**: Recut the top terminal of `?` to 12°, the lower terminal of `$` to 23.9°, and the tail of `Q` to a straight 12° stroke to align with the terminal geometry of `J`, `S`, and the figures.
-- **Refined punctuation spacing**: Recalculated per-weight sidebearings for corner brackets (`「 」`, `『 』`) and angle brackets (`〈 〉`, `《 》`), and opened up the sidebearings of `@` so addresses such as `hello@ject.kr` read cleanly without crowding.
-
-Detailed measurements for each update are documented in [Features](./docs/features.md#11-변경-사항) (in Korean).
-
 ## Web fonts
 
 Traject provides four web font bundles—a single-file `Lite` variable font, a full variable WOFF2, a `unicode-range` dynamic subset, and six static WOFF2 weights—accompanied by a metric-matched fallback stylesheet for zero Cumulative Layout Shift (CLS).
