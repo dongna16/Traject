@@ -11,6 +11,15 @@ Traject는 비영리 IT 커뮤니티 젝트(JECT)의 공식 서체입니다.
 
 완성형 한글 11,172자, 라틴 문자, 숫자, 기호를 아울러 총 14,716자(14,808글리프)를 수록했으며, `300 (Light)`부터 `800 (ExtraBold)`까지 6가지 정적 굵기와 단일 가변 폰트로 제공합니다.
 
+이 저장소는 Traject와 고정폭 서체 Traject Mono를 함께 관리합니다.
+
+| 서체 | 버전 | 용도 | 다운로드 |
+|---|---|---|---|
+| Traject | `v1.4.0` | 본문, UI, 브랜드 그래픽(한글과 라틴 가변 산세리프, 굵기 300~800) | [최신 버전](https://github.com/dongna16/Traject/releases/latest), [jsDelivr CDN](https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.4.0/web/traject-lite.css) |
+| Traject Mono (Pilot) | `0.1.0` (파일럿) | 코드 편집기와 터미널(한글 1자가 영문 2자 폭인 고정폭, Regular와 Bold) | 미공개(`mono-v0.1.0` 발행 예정), 저장소 [`mono/fonts/`](./mono/fonts/) |
+
+이 문서는 Traject를 안내합니다. Traject Mono의 구성, 설치, 편집기 설정, 라이선스는 [`mono/README.md`](./mono/README.md)에서 확인할 수 있습니다.
+
 ## 다운로드
 
 [최신 버전 다운로드](https://github.com/dongna16/Traject/releases/latest)
@@ -84,3 +93,5 @@ body {
 ## 라이선스
 
 Traject는 [SIL Open Font License 1.1](./LICENSE)에 따라 배포됩니다. 개인과 기업 모두 상업적 목적을 포함해 자유롭게 사용, 수정, 재배포할 수 있습니다. 다만 폰트 파일 자체를 단독으로 유료 판매하거나 다른 라이선스로 변경할 수 없으며, 수정하거나 재배포할 때는 원저작권 고지와 `LICENSE` 파일을 반드시 유지해야 합니다.
+
+Traject Mono는 원천 서체가 달라 별도의 [`mono/LICENSE`](./mono/LICENSE)를 따릅니다.

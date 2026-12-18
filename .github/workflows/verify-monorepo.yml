@@ -1,0 +1,43 @@
+# 푸시와 PR마다 두 서체의 경계를 점검합니다. 비공개 빌드 입력이 없는 GitHub 러너에서도 통과하는 검증만 수행하며,
+# 재현 빌드와 발행은 release-sans.yml, release-mono.yml이 각각 맡으며, 두 워크플로의 자동 발행은 저장소 변수
+# TRAJECT_SANS_AUTO_RELEASE, TRAJECT_MONO_AUTO_RELEASE가 'true'일 때만 실행됩니다(기본은 로컬 빌드 배포 모드).
+# 태그 푸시에서는 실행하지 않으므로 v* 호환 태그와 sans-v*, mono-v* 태그 푸시로 이 워크플로가 중복 실행되지 않습니다.
+name: Verify monorepo boundaries
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install verification tools
+        run: python -m pip install "fonttools==4.69.1" "brotli==1.2.1" "pyyaml>=6"
+
+      - name: Boundary, metadata, license and workflow checks
+        env:
+          BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: |
+          set -euo pipefail
+          if [ -n "$BASE_REF" ]; then
+            python scripts/check_monorepo.py --base-ref "$BASE_REF"
+          else
+            python scripts/check_monorepo.py
+          fi
+
+      - name: Regression tests (fail-closed, opt-in gate and mirror-deletion rehearsal)
+        run: python -m unittest discover -s tests -v

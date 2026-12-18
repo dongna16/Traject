@@ -11,6 +11,15 @@ Traject is the official typeface of JECT, a non-profit IT community.
 
 The family encompasses all 11,172 modern Hangul syllables alongside Latin letters, figures, and symbols (14,716 characters and 14,808 glyphs in total), distributed as both a single variable font and six static weights ranging from `300 (Light)` to `800 (ExtraBold)`.
 
+This repository hosts Traject and its monospaced companion, Traject Mono.
+
+| Typeface | Version | Use | Download |
+|---|---|---|---|
+| Traject | `v1.4.0` | Body text, UI, and brand graphics (variable Hangul and Latin sans-serif, weights 300–800) | [Latest release](https://github.com/dongna16/Traject/releases/latest), [jsDelivr CDN](https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.4.0/web/traject-lite.css) |
+| Traject Mono (Pilot) | `0.1.0` (pilot) | Code editors and terminals (monospaced, one Hangul syllable spans two Latin cells, Regular and Bold) | Unreleased (planned as `mono-v0.1.0`), repository [`mono/fonts/`](./mono/fonts/) |
+
+This document covers Traject. See [`mono/README.md`](./mono/README.md) (in Korean) for Traject Mono's files, installation, editor settings, and license.
+
 ## Download
 
 [Download the latest release](https://github.com/dongna16/Traject/releases/latest)
@@ -84,3 +93,5 @@ Hangul (all 11,172 modern syllables), Latin, figures, Korean punctuation, essent
 ## License
 
 Traject is distributed under the [SIL Open Font License 1.1](./LICENSE). Individuals and organizations are free to use, modify, and redistribute the fonts, including for commercial projects. The font files themselves may not be sold standalone or relicensed, and any modified or redistributed versions must retain the upstream copyright notices alongside the `LICENSE` file.
+
+Traject Mono is distributed under its own [`mono/LICENSE`](./mono/LICENSE) because its upstream sources differ.

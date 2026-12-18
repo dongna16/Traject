@@ -1,0 +1,47 @@
+{
+  "name": "Traject Mono Pilot",
+  "version": "0.1.0",
+  "status": "pilot",
+  "tag": "mono-v0.1.0",
+  "license": "OFL-1.1",
+  "expected": {
+    "family": "Traject Mono Pilot",
+    "version_string": "Version 0.100",
+    "font_version": "0.100",
+    "isFixedPitch": 1,
+    "unitsPerEm": 1000,
+    "advanceWidths": [
+      0,
+      550,
+      1100
+    ],
+    "styles": {
+      "Regular": {
+        "file": "fonts/TrajectMonoPilot-Regular.ttf",
+        "subfamily": "Regular",
+        "postscript": "TrajectMonoPilot-Regular",
+        "usWeightClass": 400
+      },
+      "Bold": {
+        "file": "fonts/TrajectMonoPilot-Bold.ttf",
+        "subfamily": "Bold",
+        "postscript": "TrajectMonoPilot-Bold",
+        "usWeightClass": 700
+      }
+    }
+  },
+  "files": {
+    "fonts/TrajectMonoPilot-Regular.ttf": {
+      "bytes": 2510960,
+      "sha256": "ca23cf35d786c1395a367e46580ddbca42aadd2e006d5df06d07247bd0d79c25"
+    },
+    "fonts/TrajectMonoPilot-Bold.ttf": {
+      "bytes": 2509336,
+      "sha256": "9df78b5e74379356ecd6741ee878cdc6f60207739636f77e383778c9eb8d9ce3"
+    },
+    "LICENSE": {
+      "bytes": 4644,
+      "sha256": "759f9df23cee9e40b3db2ff349c01b21dcb071bc9490d5001c05ce9814aa0227"
+    }
+  }
+}
