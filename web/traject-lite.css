@@ -1,5 +1,5 @@
 /*
-  Traject 1.2 (c) 2026 Kim Dongyoung. SIL Open Font License 1.1.
+  Traject 1.3 (c) 2026 Kim Dongyoung. SIL Open Font License 1.1.
   Asta Sans and Inter derived. See LICENSE.
 */
 /* Lite: 상용 한글 2,350자(KS X 1001) + 라틴 + 한국어 핵심 기호 + 호환 자모를 가변 WOFF2 하나로.
@@ -9,5 +9,5 @@
   font-style: normal;
   font-weight: 300 800;
   font-display: swap;
-  src: url('./Traject_1.2-Lite.woff2') format('woff2');
+  src: url('./Traject_1.3-Lite.woff2') format('woff2');
 }
