@@ -6,8 +6,8 @@ Traject Mono는 젝트(JECT) 공식 서체 Traject와 짝을 이루는 고정폭
 
 | 항목 | 내용 |
 | --- | --- |
-| 상태 | 파일럿, GitHub 릴리스 미공개(`mono-v0.1.0` 프리릴리스로 발행 예정) |
-| 다운로드 경로 | 이 저장소의 [`mono/fonts/`](./fonts/) 폴더 |
+| 상태 | 파일럿 사전 릴리스([`mono-v0.1.0`](https://github.com/dongna16/Traject/releases/tag/mono-v0.1.0)) |
+| 다운로드 경로 | [GitHub Releases (`mono-v0.1.0`)](https://github.com/dongna16/Traject/releases/tag/mono-v0.1.0), 저장소 [`mono/fonts/`](./fonts/) 폴더 |
 | 패밀리 이름 | `Traject Mono Pilot` (`Regular` 400, `Bold` 700) |
 | 폰트 내부 버전 | `Version 0.100` (`head.fontRevision` 0.100) |
 | 라이선스 | SIL Open Font License 1.1 ([`mono/LICENSE`](./LICENSE)) |

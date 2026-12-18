@@ -12,7 +12,8 @@
      자동 발행 opt-in 분리: verify 작업은 비밀 없이 비발행 검증만, publish 작업은 vars.TRAJECT_*_AUTO_RELEASE == 'true'일 때만
      실행하고 입력 미확보 시 exit 1(fail-closed), Mono는 --latest=false, 발행 판정표 검사
   6-1. 태그 정책: 기존 v1.1.0~v1.4.0 유지, sans-vX.Y.Z와 vX.Y.Z 호환 태그 같은 커밋, Mono 커밋에 v* 단독 태그 없음
-  7. 문서: 두 CHANGELOG의 현재 버전 항목, 한영 README 상단 표와 동영 확정 원칙(공식 서체, 릴리스 노트 섹션 없음, 미공개 표기)
+  7. 문서: 두 CHANGELOG의 현재 버전 항목, 한영 README 상단 표와 동영 확정 원칙(공식 서체, 릴리스 노트 섹션 없음),
+     Mono 사전 릴리스 링크(mono-v<버전>) 정합성과 태그 존재
   8. --base-ref: 기준 대비 Sans 자산이 바뀌었으면 루트 package.json 버전도, mono/fonts가 바뀌었으면 mono 버전도 바뀌었는지
   9. --sans-frozen-ref: 기준 커밋과 Sans 경로(fonts, web, docs, package.json, LICENSE) 전 파일 SHA-256이 같은지
  10. --simulate-sync: 임시 복제본에서 Sans 경로 범위 동기화를 리허설하고 mono/와 .github/ 보존을 SHA-256으로 확인
@@ -295,9 +296,14 @@ def check_docs(ck: Checks, sans_version, mono_version):
            and en.index("| Typeface | Version | Use | Download |") < en.index("## Download"))
     no_notes = not re.search(r"^##+\s.*(달라진 점|What's new|Changelog|변경 기록)", ko + "\n" + en, re.M | re.I)
     ck.add("README 본문에 버전별 릴리스 노트 섹션 없음", no_notes)
-    dead = re.findall(r"releases/tag/mono-v[0-9.]+", ko + en)
-    ck.add("미공개 Mono 릴리스로 가는 링크 없음(미공개 표기)", (not dead) and "미공개(`mono-v0.1.0` 발행 예정)" in ko
-           and "Unreleased (planned as `mono-v0.1.0`)" in en, dead)
+    docs = {"README.md": ko, "README.en.md": en,
+            "mono/README.md": (REPO / "mono/README.md").read_text(encoding="utf-8"),
+            "mono/CHANGELOG.md": (REPO / "mono/CHANGELOG.md").read_text(encoding="utf-8")}
+    errs = mono_release_link_errors(docs, mono_version)
+    ck.add(f"Mono 사전 릴리스 링크 정합성(mono-v{mono_version}, 한영 README 표, mono/README, mono/CHANGELOG)", not errs, errs)
+    tags = [x for x in C.git("tag", "-l").splitlines() if x]
+    ck.add(f"링크된 Mono 태그 mono-v{mono_version}가 존재(로컬에 태그가 있을 때)",
+           not tags or f"mono-v{mono_version}" in tags, f"mono-v{mono_version} 태그 없음")
     ch = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
     sr = (REPO / "scripts/README.md").read_text(encoding="utf-8")
     mch = (REPO / "mono/CHANGELOG.md").read_text(encoding="utf-8")
@@ -309,6 +315,34 @@ def check_docs(ck: Checks, sans_version, mono_version):
            all(s in sr for s in ("로컬 빌드 배포 모드", "TRAJECT_SANS_AUTO_RELEASE", "TRAJECT_MONO_AUTO_RELEASE", "verify-only", "fail-closed")))
     ck.add("Sans 기존 다운로드와 CDN 링크 유지", "releases/latest" in ko and "@v1.4.0/web/traject-lite.css" in ko
            and "releases/latest" in en and "@v1.4.0/web/traject-lite.css" in en)
+
+
+def mono_release_link_errors(docs: dict, version: str) -> list[str]:
+    """공개된 Mono 사전 릴리스 링크가 현재 Mono 버전 태그를 정확히 가리키는지 확인한다(문제 목록, 빈 목록이면 통과)."""
+    url = f"https://github.com/dongna16/Traject/releases/tag/mono-v{version}"
+    errs = []
+    for name, text in docs.items():
+        for found in re.findall(r"https?://github\.com/[^)\s]*/releases/tag/mono-v[^)\s]*", text):
+            if found != url:
+                errs.append(f"{name}: 다른 Mono 릴리스 링크 {found}")
+        if re.search(r"미공개|Unreleased|발행 예정|planned as", text):
+            errs.append(f"{name}: 미공개 표기가 남아 있습니다")
+    want = {
+        "README.md": f"| Traject Mono (Pilot) | `mono-v{version}` (파일럿) |",
+        "README.en.md": f"| Traject Mono (Pilot) | `mono-v{version}` (pilot) |",
+    }
+    links = {
+        "README.md": f"[파일럿 사전 릴리스]({url})",
+        "README.en.md": f"[Pilot pre-release]({url})",
+        "mono/README.md": f"| 상태 | 파일럿 사전 릴리스([`mono-v{version}`]({url})) |",
+        "mono/CHANGELOG.md": f"[{version}]: {url}",
+    }
+    for name, s in list(want.items()) + list(links.items()):
+        if s not in docs.get(name, ""):
+            errs.append(f"{name}: 기대 문구 없음 {s}")
+    if f"[GitHub Releases (`mono-v{version}`)]({url})" not in docs.get("mono/README.md", ""):
+        errs.append("mono/README.md: 다운로드 경로에 릴리스 링크 없음")
+    return errs
 
 
 def check_base(ck: Checks, base_ref):
