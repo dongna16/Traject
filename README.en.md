@@ -9,7 +9,7 @@
 
 Traject is the official typeface of JECT, a non-profit IT community.
 
-The family encompasses all 11,172 modern Hangul syllables alongside Latin letters, figures, and symbols (14,693 characters and 14,783 glyphs in total), distributed as both a single variable font and six static weights ranging from `300 (Light)` to `800 (ExtraBold)`.
+The family encompasses all 11,172 modern Hangul syllables alongside Latin letters, figures, and symbols (14,716 characters and 14,808 glyphs in total), distributed as both a single variable font and six static weights ranging from `300 (Light)` to `800 (ExtraBold)`.
 
 ## Download
 
@@ -17,8 +17,8 @@ The family encompasses all 11,172 modern Hangul syllables alongside Latin letter
 
 | Path | Contents |
 |---|---|
-| `fonts/Traject_1.3.ttf` | Single variable font (weights 300–800, 11.6MB) |
-| `fonts/static/` | Six static TTFs (Light, Regular, Medium, SemiBold, Bold, ExtraBold) |
+| `fonts/TrajectVariable.ttf` | Single variable font (weights 300–800, 11.6MB) |
+| `fonts/static/Traject-*.ttf` | Six static TTFs (`Light`, `Regular`, `Medium`, `SemiBold`, `Bold`, `ExtraBold`) |
 | `web/` | WOFF2 web fonts and CSS (`Lite`, full variable, dynamic subset, six static weights, zero-CLS fallback) |
 
 ## Preview
@@ -36,7 +36,7 @@ Traject is an open-source derivative redesigned under the SIL Open Font License 
 
 - **Hangul**: Preserves the crisp horizontal top ticks and circular `ㅇ` counters of the six original Asta Sans masters, while refining stroke flow and terminals across the `ㅅ`, `ㅈ`, `ㅊ`, and `ㄱ` consonant series.
 - **Latin and figures**: Unifies terminal angles across `C`, `c`, `e`, `s`, `S`, `J`, `Q`, `l`, `j`, figures `2`, `3`, `5`, `6`, `9`, and symbols `?`, `$`, while calibrating Hangul and Latin optical scale, figure kerning, and sign-matched tabular figures (`tnum`) for digital reading.
-- **Korean and symbol typesetting**: Features contextual alternates (`calt`) that vertically center hyphens, parentheses, colons, and slashes (`/`) between Hangul syllables, paired with newly proportioned corner brackets (`「 」`, `『 』`) and angle brackets (`〈 〉`, `《 》`), vertically centered fullwidth punctuation, scale-unified circled characters (`①`–`⑳`, `⓪`, `Ⓐ`–`Ⓩ`, `ⓐ`–`ⓩ`) and geometric shapes, and optically centered eight-way straight arrows.
+- **Korean and symbol typesetting**: Features contextual alternates (`calt`) that vertically center hyphens, parentheses, colons, slashes (`/`), up-down arrows (`↕`), and infinity signs (`∞`) between Hangul syllables, alongside mention kerning after `@` before Hangul. Also includes proportioned corner brackets (`「 」`, `『 』`) and angle brackets (`〈 〉`, `《 》`), vertically centered fullwidth punctuation, scale-unified circled characters (`①`–`⑳`, `⓪`, `Ⓐ`–`Ⓩ`, `ⓐ`–`ⓩ`) and geometric shapes, optically centered straight and double arrows, and keyboard and UI symbols that stay crisp at small sizes (`⌘`, `⎋`, `⌫`, `⏎`, `▸`, `☑`, `⌖`, and more).
 
 For the complete OpenType feature reference and typesetting guidelines, see [Features](./docs/features.md) (in Korean).
 
@@ -44,25 +44,26 @@ For the complete OpenType feature reference and typesetting guidelines, see [Fea
 
 Traject provides four web font bundles (a single-file `Lite` variable font, a full variable WOFF2, a `unicode-range` dynamic subset, and six static WOFF2 weights), accompanied by a metric-matched fallback stylesheet for zero Cumulative Layout Shift (CLS).
 
-**`Lite` is recommended** for most websites and web applications. Packing the 2,350 common Hangul syllables, 53 compatibility jamo, 473 Latin characters, and 409 essential Korean symbols (including UI shortcut keys `⌘`, `⌥`, `⇧`, `⌃`), 3,285 characters in total, into a single 696KB file ensures Hangul contextual alignment (`calt`) and kerning work seamlessly without chunk boundaries. Load it directly via the `jsDelivr` CDN:
+**`Lite` is recommended** for most websites and web applications. Packing the 2,350 common Hangul syllables, 53 compatibility jamo, 473 Latin characters, and 464 essential Korean, keyboard, and UI symbols (including shortcut keys `⌘`, `⌥`, `⇧`, `⌃`, `⎋`, `⌫`, `⏎`), 3,340 characters in total, into a single 704KB file ensures Hangul contextual alignment (`calt`) and kerning work seamlessly without chunk boundaries. Load it directly via the `jsDelivr` CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.3.0/web/traject-lite.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.3.0/web/traject-fallback.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.4.0/web/traject-lite.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.4.0/web/traject-fallback.css">
 ```
 
 ```css
 body {
   font-family: 'Traject', 'Traject Fallback', 'Traject Fallback Malgun', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-synthesis-style: none;
 }
 ```
 
 | Bundle | Path | Size | Highlights |
 |---|---|---|---|
-| **`Lite` (recommended)** | `web/Traject_1.3-Lite.woff2` | 696KB | 2,350 common Hangul syllables, jamo, Latin, and core symbols (3,285 chars) in one variable file, full `calt` support |
-| Full variable | `web/Traject_1.3.woff2` | 2.34MB | All 14,693 characters including complete 11,172 Hangul syllables, full `calt` support |
-| Dynamic subset | `web/dynamic-subset/` (59 chunks) | 13–215KB per chunk | On-demand loading of only the character chunks used on the page (13,948 chars, 3.95MB total) |
-| Six static weights | `web/static/` | 522–554KB per weight | Ideal for single-weight pages or environments without variable font support |
+| **`Lite` (recommended)** | `web/TrajectVariable-Lite.woff2` | 704KB | 2,350 common Hangul syllables, jamo, Latin, and core symbols (3,340 chars) in one variable file, full `calt` support |
+| Full variable | `web/TrajectVariable.woff2` | 2.35MB | All 14,716 characters including complete 11,172 Hangul syllables, full `calt` support |
+| Dynamic subset | `web/dynamic-subset/TrajectVariable.subset.*.woff2` (59 chunks) | 13–215KB per chunk | On-demand loading of only the character chunks used on the page (13,971 chars, 3.95MB total) |
+| Six static weights | `web/static/Traject-*.woff2` | 523–558KB per weight | Ideal for single-weight pages or environments without variable font support |
 
 Bundle selection criteria, `package.json` integration, Next.js (`next/font/local`) setup, JDS migration, and desktop installation are covered in [Usage](./docs/usage.md) (in Korean).
 
@@ -78,7 +79,7 @@ Kim Dongyoung
 [Inter](https://github.com/rsms/inter) (v4.1), Copyright (c) 2016 The Inter Project Authors
 
 #### Character support
-Hangul (all 11,172 modern syllables), Latin, figures, Korean punctuation, essential symbols (14,693 characters, 14,783 glyphs)
+Hangul (all 11,172 modern syllables), Latin, figures, Korean punctuation, essential symbols (14,716 characters, 14,808 glyphs)
 
 ## License
 
