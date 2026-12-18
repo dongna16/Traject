@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 import traject_common as C  # noqa: E402
 
 FAMILY = "Traject"
+FAMILY_VARIABLE = "Traject Variable"  # 1.5.0부터 가변본은 데스크톱 이름을 정적본과 분리한다
 PACKAGE_NAME = "traject-font"
 TAG_PREFIX = "sans-v"
 LEGACY_TAG_PREFIX = "v"  # v1.1.0~v1.4.0(이력 보존용, 새 발행에는 sans-v* 사용)
@@ -141,9 +142,9 @@ def verify_tree(tree: Path, version: str, require_changelog: bool = False) -> di
         if variable and not m["variable"]:
             errors.append(f"{rel}: fvar 없음(가변 폰트 아님)")
 
-    check_font("fonts/TrajectVariable.ttf", FAMILY, "Regular", variable=True)
-    check_font("web/TrajectVariable.woff2", FAMILY, "Regular", variable=True)
-    check_font("web/TrajectVariable-Lite.woff2", FAMILY, "Regular", variable=True)
+    check_font("fonts/TrajectVariable.ttf", FAMILY_VARIABLE, "Regular", variable=True)
+    check_font("web/TrajectVariable.woff2", FAMILY_VARIABLE, "Regular", variable=True)
+    check_font("web/TrajectVariable-Lite.woff2", FAMILY_VARIABLE, "Regular", variable=True)
     for s in C.SANS_STATIC_STYLES:
         ribbi = s in ("Regular", "Bold")
         fam = FAMILY if ribbi else f"{FAMILY} {s}"
@@ -154,7 +155,7 @@ def verify_tree(tree: Path, version: str, require_changelog: bool = False) -> di
     chunks = sorted((tree / "web/dynamic-subset").glob("*.woff2"))
     report["dynamic_subset_chunks"] = len(chunks)
     for p in chunks[:1] + chunks[-1:]:
-        check_font(p.relative_to(tree).as_posix(), FAMILY, "Regular", variable=True)
+        check_font(p.relative_to(tree).as_posix(), FAMILY_VARIABLE, "Regular", variable=True)
 
     # CSS 참조 해석
     refs = css_refs(tree)

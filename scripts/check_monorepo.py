@@ -313,8 +313,9 @@ def check_docs(ck: Checks, sans_version, mono_version):
            and "`v*` 태그는 붙이지 않습니다" in mch)
     ck.add("발행 방식 문서화(로컬 빌드 배포 기본, Actions 자동 발행 opt-in, fail-closed)",
            all(s in sr for s in ("로컬 빌드 배포 모드", "TRAJECT_SANS_AUTO_RELEASE", "TRAJECT_MONO_AUTO_RELEASE", "verify-only", "fail-closed")))
-    ck.add("Sans 기존 다운로드와 CDN 링크 유지", "releases/latest" in ko and "@v1.4.0/web/traject-lite.css" in ko
-           and "releases/latest" in en and "@v1.4.0/web/traject-lite.css" in en)
+    sans_cdn = f"@v{json.loads((REPO / 'package.json').read_text(encoding='utf-8'))['version']}/web/traject-lite.css"
+    ck.add(f"Sans 다운로드와 CDN 링크가 현재 버전({sans_cdn})을 가리킴", "releases/latest" in ko and sans_cdn in ko
+           and "releases/latest" in en and sans_cdn in en)
 
 
 def mono_release_link_errors(docs: dict, version: str) -> list[str]:

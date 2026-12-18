@@ -6,6 +6,14 @@ Traject Mono의 변경 사항은 [`mono/CHANGELOG.md`](./mono/CHANGELOG.md)에 �
 
 태그 규칙: `v1.1.0`부터 `v1.4.0`까지는 `v*` 태그로 발행했으며, 기존 태그, jsDelivr CDN 경로(`@v1.4.0` 등), 최신 릴리스 링크는 그대로 유지합니다. `1.5.0`부터는 `sans-vX.Y.Z` 태그로 발행하고, 같은 커밋에 `vX.Y.Z` 호환 태그를 함께 붙입니다. jsDelivr의 `@latest`와 버전 범위 지정(`@1` 등)은 `v*` 태그만 인식하므로, 호환 태그가 있어야 CDN이 `v1.4.0`에 머무르지 않고 새 버전을 제공합니다. Traject Mono는 `mono-v*` 태그만 사용하며 `v*` 태그를 붙이지 않습니다.
 
+## [1.5.0] - 2026-12-18
+
+- 가변 폰트의 데스크톱 표시 이름을 `Traject Variable`로 분리했습니다. 정적 6굵기(`Traject`)와 한 시스템에 함께 설치해도 서체 목록에서 이름이 겹치지 않습니다. 웹 스타일시트의 `font-family: 'Traject'`는 그대로 사용합니다.
+- Windows 데스크톱 앱에서 베트남어 이중 부호(`Ấ`, `Ầ` 등)와 일부 확장 라틴 글자의 윗부분이 잘리지 않도록 `usWinAscent`와 `usWinDescent`를 모든 글리프 범위로 넓혔습니다. 웹과 macOS의 줄 높이는 1.4와 동일합니다.
+- 폴백 CSS의 맑은 고딕 보정값을 Windows 실측값으로 교체했습니다(`size-adjust` 88.76%, 굵기 600 이상 87.89%). 글꼴 교체 전후의 화면 밀림(CLS)이 실측 조건에서 0.0066에서 0.0007로 줄었습니다.
+- 수록 글자 수 표기를 13,971자로 바로잡았습니다(Inter에서 이어받은 대체 글리프용 PUA 매핑 745개 제외, 글리프 수 14,808개는 동일).
+- 윤곽, 커닝, OpenType 기능은 1.4와 동일합니다.
+
 ## [1.4.0] - 2026-12-18
 
 - 파일 이름에서 버전을 제거한 고정 파일명으로 전환했습니다(`fonts/TrajectVariable.ttf`, `web/TrajectVariable.woff2`, `web/TrajectVariable-Lite.woff2`, `web/traject-dynamic-subset.css`, `fonts/static/Traject-*.ttf`). 버전은 폰트 내부(`Version 1.400`), `package.json`, 태그에만 표기합니다.
@@ -38,6 +46,7 @@ Traject Mono의 변경 사항은 [`mono/CHANGELOG.md`](./mono/CHANGELOG.md)에 �
 - 첫 공개 릴리스입니다. Asta Sans 한글과 Inter 4.1 라틴을 기반으로 SIL Open Font License 1.1에 따라 재설계했습니다.
 - 단일 가변 폰트(굵기 300~800), 정적 6굵기 TTF, 웹폰트 4종(`Lite`, 전체 가변, 다이나믹 서브셋 59조각, 정적 6굵기 WOFF2), 제로 CLS 폴백 CSS를 제공합니다.
 
+[1.5.0]: https://github.com/dongna16/Traject/releases/tag/sans-v1.5.0
 [1.4.0]: https://github.com/dongna16/Traject/releases/tag/v1.4.0
 [1.3.0]: https://github.com/dongna16/Traject/releases/tag/v1.3.0
 [1.2.0]: https://github.com/dongna16/Traject/releases/tag/v1.2.0

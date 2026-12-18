@@ -122,15 +122,15 @@ class Isolation(unittest.TestCase):
 
     def test_sans_archive_has_no_mono(self):
         with tempfile.TemporaryDirectory() as out:
-            r = run("scripts/sans/package.py", "--version", "1.4.0", "--out-dir", out)
+            r = run("scripts/sans/package.py", "--version", "1.5.0", "--out-dir", out)
             self.assertEqual(r.returncode, 0, r.stderr)
-            z = Path(out) / "TrajectSans-v1.4.0.zip"
+            z = Path(out) / "TrajectSans-v1.5.0.zip"
             names = zipfile.ZipFile(z).namelist()
             self.assertFalse([n for n in names if "/mono/" in n or "TrajectMono" in n])
-            self.assertIn("TrajectSans-v1.4.0/fonts/TrajectVariable.ttf", names)
-            self.assertIn("TrajectSans-v1.4.0/CHANGELOG.md", names)
+            self.assertIn("TrajectSans-v1.5.0/fonts/TrajectVariable.ttf", names)
+            self.assertIn("TrajectSans-v1.5.0/CHANGELOG.md", names)
             self.assertEqual(sorted(p.name for p in Path(out).iterdir() if p.suffix != ".json"),
-                             ["SHA256SUMS.txt", "TrajectSans-v1.4.0.zip", "TrajectVariable.ttf"])
+                             ["SHA256SUMS.txt", "TrajectSans-v1.5.0.zip", "TrajectVariable.ttf"])
 
     def test_mono_archive_has_no_sans(self):
         with tempfile.TemporaryDirectory() as out:
@@ -144,7 +144,7 @@ class Isolation(unittest.TestCase):
 
     def test_package_refuses_wrong_version(self):
         with tempfile.TemporaryDirectory() as out:
-            self.assertEqual(run("scripts/sans/package.py", "--version", "1.5.0", "--out-dir", out).returncode, 1)
+            self.assertEqual(run("scripts/sans/package.py", "--version", "1.6.0", "--out-dir", out).returncode, 1)
             self.assertEqual(run("scripts/mono/package.py", "--version", "0.2.0", "--out-dir", out).returncode, 1)
             self.assertFalse(list(Path(out).glob("*.zip")))
 
@@ -194,9 +194,9 @@ class ReleaseGate(unittest.TestCase):
         self.assertTrue(G.decide("schedule", "", "true")["blocked"])
 
     def test_sans_push_default_is_non_publish_green(self):
-        r, o, s = self.gate("--typeface", "sans", "--tag", "sans-v1.4.0", "--event", "push", "--auto-release", "")
+        r, o, s = self.gate("--typeface", "sans", "--tag", "sans-v1.5.0", "--event", "push", "--auto-release", "")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(o, {"publish": "false", "version": "1.4.0"})
+        self.assertEqual(o, {"publish": "false", "version": "1.5.0"})
         self.assertIn("로컬 빌드 배포 모드로 발행 단계를 건너뜁니다", s)
         self.assertIn("::notice", r.stdout)
 
@@ -207,7 +207,7 @@ class ReleaseGate(unittest.TestCase):
         self.assertIn("로컬 빌드 배포 모드", s)
 
     def test_opt_in_enables_publish(self):
-        for tf, tag in (("sans", "sans-v1.4.0"), ("mono", "mono-v0.1.0")):
+        for tf, tag in (("sans", "sans-v1.5.0"), ("mono", "mono-v0.1.0")):
             r, o, _ = self.gate("--typeface", tf, "--tag", tag, "--event", "push", "--auto-release", "true")
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(o["publish"], "true")
@@ -216,7 +216,7 @@ class ReleaseGate(unittest.TestCase):
             self.assertEqual((r.returncode, o["publish"]), (0, "true"))
 
     def test_dispatch_publish_without_opt_in_blocked(self):
-        for tf, tag in (("sans", "sans-v1.4.0"), ("mono", "mono-v0.1.0")):
+        for tf, tag in (("sans", "sans-v1.5.0"), ("mono", "mono-v0.1.0")):
             r, o, s = self.gate("--typeface", tf, "--tag", tag, "--event", "workflow_dispatch", "--mode", "publish")
             self.assertEqual(r.returncode, 1)
             self.assertIn("[fail-closed]", r.stderr)
@@ -227,7 +227,7 @@ class ReleaseGate(unittest.TestCase):
             self.assertEqual((r.returncode, o["publish"]), (0, "false"))
 
     def test_version_consistency_blocks(self):
-        bad = [("sans", "sans-v1.5.0"), ("sans", "v1.4.0"), ("sans", "v1.5.0"), ("sans", "mono-v0.1.0"),
+        bad = [("sans", "sans-v1.6.0"), ("sans", "v1.4.0"), ("sans", "v1.5.0"), ("sans", "mono-v0.1.0"),
                ("mono", "mono-v0.2.0"), ("mono", "v0.1.0"), ("mono", "sans-v1.4.0"), ("sans", "sans-v1.4")]
         for tf, tag in bad:
             r, o, _ = self.gate("--typeface", tf, "--tag", tag, "--event", "push", "--auto-release", "true")
@@ -284,7 +284,7 @@ class Workflows(unittest.TestCase):
             self.assertIn(f"vars.{var}", str(next(s for s in v["steps"] if s.get("id") == "gate")["env"]))
 
     def test_verify_gate_step_default_green(self):
-        for n, tag in (("release-sans.yml", "sans-v1.4.0"), ("release-mono.yml", "mono-v0.1.0")):
+        for n, tag in (("release-sans.yml", "sans-v1.5.0"), ("release-mono.yml", "mono-v0.1.0")):
             with tempfile.TemporaryDirectory() as tmp:
                 out, summ = Path(tmp) / "o", Path(tmp) / "s"
                 r = bash_step(n, "Release gate (opt-in and version consistency)", "verify",
@@ -295,7 +295,7 @@ class Workflows(unittest.TestCase):
                 self.assertIn("로컬 빌드 배포 모드", summ.read_text(encoding="utf-8"))
 
     def test_publish_confirm_and_input_fail_closed(self):
-        for n, tag in (("release-sans.yml", "sans-v1.4.0"), ("release-mono.yml", "mono-v0.1.0")):
+        for n, tag in (("release-sans.yml", "sans-v1.5.0"), ("release-mono.yml", "mono-v0.1.0")):
             with tempfile.TemporaryDirectory() as tmp:
                 r = bash_step(n, "Confirm opt-in", "publish", {"TAG": tag, "AUTO_RELEASE": ""})
                 self.assertEqual(r.returncode, 1, r.stdout)
