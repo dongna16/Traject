@@ -314,6 +314,32 @@ class Workflows(unittest.TestCase):
                 self.assertFalse(genv.exists())
 
 
+class MonoReleaseLinks(unittest.TestCase):
+    """공개 후 문서의 Mono 사전 릴리스 링크가 현재 버전 태그만 가리키는지 확인한다."""
+
+    def docs(self):
+        return {n: (REPO / n).read_text(encoding="utf-8") for n in ("README.md", "README.en.md", "mono/README.md", "mono/CHANGELOG.md")}
+
+    def test_current_docs_pass(self):
+        import check_monorepo as K
+
+        v = C.load_json(REPO / "mono/manifest.json")["version"]
+        self.assertEqual(K.mono_release_link_errors(self.docs(), v), [])
+
+    def test_wrong_or_unreleased_links_fail(self):
+        import check_monorepo as K
+
+        v = C.load_json(REPO / "mono/manifest.json")["version"]
+        good = self.docs()
+        bad = dict(good, **{"README.md": good["README.md"].replace(f"mono-v{v})", "mono-v9.9.9)", 1)})
+        self.assertTrue(K.mono_release_link_errors(bad, v))
+        bad = dict(good, **{"mono/README.md": good["mono/README.md"] + "\n미공개\n"})
+        self.assertTrue(K.mono_release_link_errors(bad, v))
+        bad = dict(good, **{"mono/CHANGELOG.md": good["mono/CHANGELOG.md"].replace(f"[{v}]: ", "[x]: ")})
+        self.assertTrue(K.mono_release_link_errors(bad, v))
+        self.assertTrue(K.mono_release_link_errors(good, "0.2.0"))
+
+
 class CompatTags(unittest.TestCase):
     """1.5.0부터 sans-vX.Y.Z와 vX.Y.Z 호환 태그가 같은 커밋이어야 한다."""
 
