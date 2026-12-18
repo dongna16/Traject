@@ -18,6 +18,7 @@
 | `scripts/sans/verify.py` | Sans 메타데이터(`name`, `head.fontRevision`), 고정 파일명, CSS 참조, `LICENSE`를 검증합니다. |
 | `scripts/sans/package.py` | 검증을 통과한 Sans 파일만 `TrajectSans-v<버전>.zip`으로 묶습니다. |
 | `scripts/sans/sync.py` | 경로 범위 동기화입니다. Sans 허용 경로만 갱신하고 `mono/`, `.github/`, `scripts/`, `tests/`, README는 절대 바꾸지 않습니다. |
+| `scripts/sans/regress.py` | 공개 폰트를 HarfBuzz로 셰이핑해 기준값(`tests/golden/sans-shaping.json`)과 비교합니다. 표본 문자열 13개의 글리프와 위치(가변 300, 400, 700, 800, Lite, 정적 Regular와 Bold, 기능 5조건), 윤곽, cmap, 폭, 레이아웃 테이블 지문, 완성형 한글 NFD 조합을 검사합니다. 의도한 변경이면 `--write`로 기준값을 갱신하고 차이를 커밋에 함께 남깁니다. |
 | `scripts/sans/release.py` | 태그 파싱, 입력 점검, 스테이징, 저장소 일치 확인, 패키징을 한 번에 실행합니다. `--check-compat-tags`는 `sans-vX.Y.Z`와 `vX.Y.Z` 호환 태그가 같은 커밋인지 확인합니다. |
 | `scripts/mono/build.py` | `build-inputs.json`의 입력 26개(파이프라인 모듈과 원천 TTF)와 도구 버전을 확인한 뒤 Mono를 재현 빌드합니다. 작업 공간 쓰기는 차단합니다. |
 | `scripts/mono/verify.py` | Mono 메타데이터, 고정폭(`post.isFixedPitch` 1, 폭 0, 550, 1100), `manifest.json` 해시, `mono/LICENSE`를 검증합니다. |
@@ -56,7 +57,7 @@
    python scripts/sans/sync.py --source-dir <스테이징 트리> --json /tmp/sans-sync.json
    ```
 
-3. `CHANGELOG.md`에 새 버전 항목을 추가하고 `python scripts/check_monorepo.py`로 확인한 뒤 커밋합니다.
+3. `python scripts/sans/regress.py`로 셰이핑 회귀를 확인합니다. 글자 모양을 바꾸지 않는 판(메타데이터, 문서, 패치 버전)에서는 0건이어야 하며, 의도한 변경이 있으면 `--write`로 기준값을 갱신하고 차이를 검토합니다. 그다음 `CHANGELOG.md`에 새 버전 항목을 추가하고 `python scripts/check_monorepo.py`로 확인한 뒤 커밋합니다. 폰트가 바뀐 푸시와 PR에서는 `fontbakery.yml`이 FontBakery 보고서를 아티팩트로 남깁니다(보고 전용).
 4. `python scripts/sans/release.py --version X.Y.Z --source-dir <스테이징 트리> --out-dir <출력>`으로 검증과 패키징을 확인합니다. 끝나면 다음 단계 명령을 출력합니다(실행은 하지 않습니다).
 5. 같은 커밋에 `sans-vX.Y.Z`와 `vX.Y.Z` 주석 태그를 만들고 `python scripts/sans/release.py --tag sans-vX.Y.Z --check-compat-tags`로 확인한 뒤 두 태그를 `git push --atomic origin sans-vX.Y.Z vX.Y.Z`로 함께 푸시합니다.
 6. 로컬 빌드 배포 모드에서는 `gh release create sans-vX.Y.Z --verify-tag --latest`로 `TrajectSans-vX.Y.Z.zip`, `TrajectVariable.ttf`, `SHA256SUMS.txt`를 직접 발행합니다. 이때 `release-sans.yml`은 비발행 검증만 실행합니다. 자동 발행을 켠 경우에는 태그 푸시만으로 `release-sans.yml`이 입력 점검, 검증, 패키징, 발행을 실행합니다.
