@@ -1,0 +1,108 @@
+# Traject(Sans) 전용 릴리스. sans-v* 태그만 처리하며 Sans 파일만 묶어 발행합니다.
+# - 기존 v1.1.0~v1.4.0 태그와 CDN 경로(@v1.4.0 등)에는 반응하지 않습니다.
+# - 재현 빌드 입력(비공개 파이프라인의 릴리스 스테이징 트리)이 확보되지 않으면 발행을 차단합니다(fail-closed).
+#   입력은 저장소 비밀 TRAJECT_SANS_INPUT_URL(tar.gz)과 TRAJECT_SANS_INPUT_SHA256으로 받습니다.
+# - mono/와 TrajectMono* 파일은 어떤 단계에서도 아카이브에 넣지 않습니다.
+name: Release Traject (Sans)
+
+on:
+  push:
+    tags:
+      - "sans-v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "이미 푸시된 Sans 태그(sans-vX.Y.Z)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-sans
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - name: Validate tag
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "$TAG" | grep -Eq '^sans-v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::sans-vX.Y.Z 형식의 태그가 아닙니다: $TAG"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install verification tools
+        run: python -m pip install "fonttools==4.69.1" "brotli==1.2.1" "pyyaml>=6"
+
+      - name: Repository boundary checks
+        run: python scripts/check_monorepo.py
+
+      - name: Fetch Sans build input (fail-closed)
+        env:
+          INPUT_URL: ${{ secrets.TRAJECT_SANS_INPUT_URL }}
+          INPUT_SHA256: ${{ secrets.TRAJECT_SANS_INPUT_SHA256 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${INPUT_URL:-}" ] || [ -z "${INPUT_SHA256:-}" ]; then
+            echo "::error::Sans 재현 빌드 입력이 확보되지 않아 발행을 차단합니다(TRAJECT_SANS_INPUT_URL, TRAJECT_SANS_INPUT_SHA256)."
+            exit 1
+          fi
+          dest="$RUNNER_TEMP/sans-input"
+          mkdir -p "$dest"
+          curl -fsSL "$INPUT_URL" -o "$RUNNER_TEMP/sans-input.tar.gz"
+          echo "${INPUT_SHA256}  $RUNNER_TEMP/sans-input.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/sans-input.tar.gz" -C "$dest"
+          echo "TRAJECT_SANS_SOURCE_DIR=$dest" >> "$GITHUB_ENV"
+
+      - name: Build, verify and package Traject only
+        run: python scripts/sans/release.py --tag "$TAG" --out-dir "$RUNNER_TEMP/sans-release"
+
+      - name: Check archive isolation
+        run: |
+          set -euo pipefail
+          dist="$RUNNER_TEMP/sans-release/dist"
+          ls -la "$dist"
+          if ls "$dist" | grep -E 'TrajectMono'; then
+            echo "::error::Sans 릴리스 에셋에 Mono 파일이 있습니다"
+            exit 1
+          fi
+          if unzip -Z1 "$dist"/TrajectSans-v*.zip | grep -E '(^|/)mono/|TrajectMono'; then
+            echo "::error::Sans 아카이브에 Mono 항목이 있습니다"
+            exit 1
+          fi
+
+      - name: Release notes
+        run: |
+          set -euo pipefail
+          ver="${TAG#sans-v}"
+          python scripts/common/changelog.py CHANGELOG.md "$ver" > "$RUNNER_TEMP/notes.md"
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ver="${TAG#sans-v}"
+          dist="$RUNNER_TEMP/sans-release/dist"
+          gh release create "$TAG" \
+            --verify-tag \
+            --title "Traject v$ver" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --latest \
+            "$dist/TrajectSans-v$ver.zip" \
+            "$dist/TrajectVariable.ttf" \
+            "$dist/SHA256SUMS.txt"
