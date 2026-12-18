@@ -17,7 +17,7 @@ Traject는 비영리 IT 커뮤니티 젝트(JECT)의 공식 서체입니다.
 
 | 경로 | 구성 |
 |---|---|
-| `fonts/Traject_1.1.ttf` | 단일 가변 폰트(굵기 300~800) |
+| `fonts/Traject_1.2.ttf` | 단일 가변 폰트(굵기 300~800) |
 | `fonts/static/` | 정적 TTF 6굵기(Light, Regular, Medium, SemiBold, Bold, ExtraBold) |
 | `web/` | 웹폰트 WOFF2와 CSS(`Lite`, 전체 가변, 다이나믹 서브셋, 정적 6굵기, 제로 CLS 폴백) |
 
@@ -36,7 +36,7 @@ Traject는 검증된 두 오픈소스 서체를 기반으로 SIL Open Font Licen
 
 - **한글**: Asta Sans 6마스터 원본의 단정한 가로꼭지와 둥근 `ㅇ`을 보존하면서, `ㅅ`, `ㅈ`, `ㅊ`, `ㄱ` 계열 다리 획의 흐름과 끝맺음을 또렷하게 정돈했습니다.
 - **라틴과 숫자**: 영문 `C`, `c`, `e`, `s`, `S`, `J`, `Q`, `l`, `j`와 숫자 `2`, `3`, `5`, `6`, `9`, 기호 `?`, `$`의 획 끝을 일관된 각도로 통일했으며, 디지털 화면의 본문 호흡에 맞춰 한영 크기 비례와 숫자 커닝을 고르게 조율했습니다.
-- **한국어 조판**: 한글 사이의 하이픈, 괄호, 콜론을 한글 시각 중심에 맞추는 문맥 정렬(`calt`), 비례와 여백을 다듬은 낫표(`「 」`, `『 』`)와 화살괄호(`〈 〉`, `《 》`), 수직 정렬을 보정한 8방향 직선 화살표를 지원합니다.
+- **한국어 조판**: 한글 사이의 하이픈, 괄호, 콜론을 한글 시각 중심에 맞추는 문맥 정렬(`calt`), 비례와 여백을 다듬은 낫표(`「 」`, `『 』`)와 화살괄호(`〈 〉`, `《 》`), 크기와 높이를 통일한 원문자(`①`~`⑳`, `⓪`, `Ⓐ`~`Ⓩ`, `ⓐ`~`ⓩ`), 수직 정렬을 보정한 8방향 직선 화살표를 지원합니다.
 
 전체 OpenType 기능 목록과 조판 가이드는 [기능 안내](./docs/features.md)에서 확인할 수 있습니다.
 
@@ -44,11 +44,11 @@ Traject는 검증된 두 오픈소스 서체를 기반으로 SIL Open Font Licen
 
 서비스 환경에 맞춰 선택할 수 있도록 `Lite` 단일 가변 파일, 전체 가변 WOFF2, `unicode-range` 기반 다이나믹 서브셋, 정적 6굵기 WOFF2를 제공하며, 글꼴 로딩 전후의 화면 밀림을 방지하는 제로 CLS 폴백 CSS를 함께 구성했습니다.
 
-대부분의 웹사이트와 프로덕트에는 **`Lite` 구성**을 권장합니다. 상용 한글 2,350자와 라틴 문자, 한국어 핵심 기호를 670KB 단일 파일에 담아 조각 분리 없이 한글 문맥 정렬(`calt`)과 커닝이 온전히 동작하며, `jsDelivr` CDN으로 즉시 불러와 사용할 수 있습니다.
+대부분의 웹사이트와 프로덕트에는 **`Lite` 구성**을 권장합니다. 상용 한글 2,350자, 호환 자모, 라틴 문자, 한국어 핵심 기호(단축키 기호 `⌘`, `⌥`, `⇧`, `⌃` 포함) 총 3,285자를 680KB 단일 파일에 담아 조각 분리 없이 한글 문맥 정렬(`calt`)과 커닝이 온전히 동작하며, `jsDelivr` CDN으로 즉시 불러와 사용할 수 있습니다.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.1.0/web/traject-lite.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.1.0/web/traject-fallback.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.2.0/web/traject-lite.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.2.0/web/traject-fallback.css">
 ```
 
 ```css
@@ -59,10 +59,10 @@ body {
 
 | 구성 | 파일 경로 | 용량 | 특징 |
 |---|---|---|---|
-| **`Lite` (권장)** | `web/Traject_1.1-Lite.woff2` | 670KB | 상용 한글 2,350자 + 라틴 + 핵심 기호 단일 가변 파일, `calt` 완전 동작 |
-| 전체 가변 | `web/Traject_1.1.woff2` | 2.30MB | 완성형 한글 11,172자 전체 수록, `calt` 완전 동작 |
-| 다이나믹 서브셋 | `web/dynamic-subset/` (59조각) | 조각당 12~214KB | 화면에 사용된 글자 조각만 분할 다운로드 |
-| 정적 6굵기 | `web/static/` | 굵기당 519~547KB | 가변 폰트 미지원 환경이나 단일 굵기 사용에 적합 |
+| **`Lite` (권장)** | `web/Traject_1.2-Lite.woff2` | 680KB | 상용 한글 2,350자 + 자모 + 라틴 + 핵심 기호(총 3,285자) 단일 가변 파일, `calt` 완전 동작 |
+| 전체 가변 | `web/Traject_1.2.woff2` | 2.32MB | 완성형 한글 11,172자 포함 전체 14,693자 수록, `calt` 완전 동작 |
+| 다이나믹 서브셋 | `web/dynamic-subset/` (59조각) | 조각당 13~214KB | 화면에 사용된 글자 조각만 분할 다운로드(총 13,948자, 합계 3.93MB) |
+| 정적 6굵기 | `web/static/` | 굵기당 519~548KB | 가변 폰트 미지원 환경이나 단일 굵기 사용에 적합 |
 
 네 가지 구성의 선택 기준, `package.json` 패키지 연동, Next.js(`next/font/local`) 적용, JDS 전환 및 로컬 설치 방법은 [사용 안내](./docs/usage.md)에서 자세히 다룹니다.
 

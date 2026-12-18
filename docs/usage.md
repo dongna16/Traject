@@ -1,12 +1,12 @@
 # 사용 안내
 
-Traject 1.1을 데스크톱 운영체제, 디자인 도구, 웹 프로덕트에 적용하는 방법을 안내합니다. 모든 웹 스타일시트는 `font-family: 'Traject'`, `font-style: normal`, `font-display: swap`으로 선언되어 있으며, 글꼴 포맷은 현대 브라우저 표준인 `format('woff2')` 단일 형식만 사용합니다.
+Traject 1.2를 데스크톱 운영체제, 디자인 도구, 웹 프로덕트에 적용하는 방법을 안내합니다. 모든 웹 스타일시트는 `font-family: 'Traject'`, `font-style: normal`, `font-display: swap`으로 선언되어 있으며, 글꼴 포맷은 현대 브라우저 표준인 `format('woff2')` 단일 형식만 사용합니다. 이탤릭 별도 파일은 제공하지 않으며, 브라우저가 글자를 임의로 기울여 합성하지 않도록 CSS에서 `font-synthesis-style: none` 설정을 권장합니다.
 
 ## 1. 컴퓨터에 설치
 
 | 환경 | 설치 방법 |
 |---|---|
-| macOS | `fonts/Traject_1.1.ttf` 가변 폰트 하나 또는 `fonts/static/`의 정적 TTF 6개를 더블 클릭한 뒤 서체 관리자(Font Book)에서 설치를 누릅니다. |
+| macOS | `fonts/Traject_1.2.ttf` 가변 폰트(11,572,596바이트, 약 11.6MB) 하나 또는 `fonts/static/`의 정적 TTF 6개(2,950,716~2,978,680바이트)를 더블 클릭한 뒤 서체 관리자(Font Book)에서 설치를 누릅니다. |
 | Windows | TTF 파일을 마우스 오른쪽 버튼으로 누르고 '모든 사용자용으로 설치'를 선택합니다. |
 | Figma 데스크톱 앱 | 운영체제에 서체를 설치한 뒤 Figma를 다시 실행하면 서체 목록에 `Traject`가 표시됩니다. 가변 TTF를 설치하면 굵기 슬라이더로 300~800 구간을 자유롭게 조절할 수 있습니다. |
 | Figma 브라우저 | Figma 글꼴 설치 도우미(Font installer)를 설치한 뒤 운영체제에 설치된 로컬 서체를 불러와 사용합니다. |
@@ -19,22 +19,22 @@ Traject 1.1을 데스크톱 운영체제, 디자인 도구, 웹 프로덕트에 
 
 | 구성 | CSS 경로 | 글꼴 파일과 실측 크기 | 권장 환경 |
 |---|---|---|---|
-| **`Lite` (권장)** | `web/traject-lite.css` | `Traject_1.1-Lite.woff2` 670,344바이트(670KB), 가변 300~800 | 일반적인 웹사이트와 프로덕트 전반. 상용 한글 2,350자(KS X 1001), 한글 호환 자모, 라틴과 확장 라틴, 한국어 핵심 기호를 단일 파일에 담아 `calt`와 커닝이 끊김 없이 동작합니다. |
-| 전체 가변 | `web/traject.css` | `Traject_1.1.woff2` 2,298,208바이트(2.30MB), 가변 300~800 | 사용자 입력 게시글처럼 빈도가 낮은 한글(예: `똠`, `햏`)이 포함될 수 있으면서 모든 문자 조합에서 `calt`가 필요한 서비스. |
-| 다이나믹 서브셋 | `web/dynamic-subset/traject-dynamic-subset.css`(54.9KB) | 59조각, 합계 3,897,188바이트. 화면에 실제로 사용된 문자가 속한 조각만 분할 다운로드합니다. | 문자 노출 범위가 넓은 콘텐츠 중심 사이트에서 초기 네트워크 전송량을 최소화해야 하는 경우. |
-| 정적 6굵기 | `web/traject-static.css` | `static/Traject-{Light, Regular, Medium, SemiBold, Bold, ExtraBold}.woff2`, 굵기당 519~547KB | 가변 폰트를 지원하지 않는 레거시 환경이거나 한두 가지 고정 굵기만 제한적으로 사용하는 화면. |
+| **`Lite` (권장)** | `web/traject-lite.css` | `Traject_1.2-Lite.woff2` 680,192바이트(680KB), 가변 300~800, 3,285자 | 일반적인 웹사이트와 프로덕트 전반. 상용 한글 2,350자(KS X 1001), 한글 호환 자모 53자, 라틴 473자, 단축키 기호(`⌘`, `⌥`, `⇧`, `⌃`) 4자를 포함한 한국어 핵심 기호 409자를 단일 파일에 담아 `calt`와 커닝이 끊김 없이 동작합니다. |
+| 전체 가변 | `web/traject.css` | `Traject_1.2.woff2` 2,319,384바이트(2.32MB), 가변 300~800, 14,693자(14,782글리프) | 사용자 입력 게시글처럼 빈도가 낮은 한글(예: `똠`, `햏`)이 포함될 수 있으면서 모든 문자 조합에서 `calt`가 필요한 서비스. |
+| 다이나믹 서브셋 | `web/dynamic-subset/traject-dynamic-subset.css`(54,860바이트, 54.9KB) | 59조각, 합계 3,928,116바이트(3.93MB), 13,948자. 화면에 실제로 사용된 문자가 속한 조각만 분할 다운로드합니다. | 문자 노출 범위가 넓은 콘텐츠 중심 사이트에서 초기 네트워크 전송량을 최소화해야 하는 경우. |
+| 정적 6굵기 | `web/traject-static.css` | `static/Traject-{Light, Regular, Medium, SemiBold, Bold, ExtraBold}.woff2`, 518,544~548,240바이트(굵기당 519~548KB) | 가변 폰트를 지원하지 않는 레거시 환경이거나 한두 가지 고정 굵기만 제한적으로 사용하는 화면. |
 
 ### 다이나믹 서브셋 조각 구성
 
 | 조각 | 문자 수 | 크기 |
 |---|---|---|
-| `latin` | 285자 | 97KB |
-| `korean-symbols` (원화 기호, 낫표, 화살괄호, 전각 문장부호, 화살표, 원문자 등 한국어 핵심 기호) | 107자 | 27KB |
-| `hangul-jamo` (한글 호환 자모) | 53자 | 12KB |
-| `latin-ext-greek-cyrillic` | 1,488자 | 214KB |
-| `symbols-rare` | 843자 | 189KB |
-| `hangul-ks-01`~`24` (상용 한글 2,350자, 사용 빈도 순 100자 단위) | 조각당 100자(마지막 조각 50자) | 조각당 24~45KB, 합계 858KB |
-| `hangul-ext-01`~`30` (나머지 완성형 한글 8,822자, 300자 단위) | 조각당 300자(마지막 조각 122자) | 조각당 55~103KB, 합계 2.50MB |
+| `latin` | 285자 | 105,400바이트(105KB) |
+| `korean-symbols` (원화 기호, 낫표, 화살괄호, 전각 문장부호, 화살표, 원문자 등 한국어 핵심 기호) | 107자 | 26,180바이트(26KB) |
+| `hangul-jamo` (한글 호환 자모) | 53자 | 12,660바이트(13KB) |
+| `latin-ext-greek-cyrillic` | 1,488자 | 214,396바이트(214KB) |
+| `symbols-rare` | 843자 | 187,920바이트(188KB) |
+| `hangul-ks-01`~`24` (상용 한글 2,350자, 사용 빈도 순 100자 단위) | 조각당 100자(마지막 조각 50자) | 조각당 23,980~45,448바이트(24~45KB), 합계 863,032바이트(863KB) |
+| `hangul-ext-01`~`30` (나머지 완성형 한글 8,822자, 300자 단위) | 조각당 300자(마지막 조각 122자) | 조각당 54,856~104,088바이트(55~104KB), 합계 2,518,528바이트(2.52MB) |
 
 - 웹 환경에서 사용하지 않는 사용자 정의 영역(PUA) 문자 745자는 서브셋 조각에서 제외했으며, 나머지 13,948자는 중복 없이 정확히 한 조각에만 배치했습니다.
 - 모든 조각에는 가변 굵기 축(300~800)과 OpenType 레이아웃 기능이 그대로 포함되어 있습니다. 다만 커닝과 문맥 정렬(`calt`)은 단일 글꼴 조각 내부에서만 작동하므로, 한글과 영문 괄호처럼 서로 다른 조각에 나뉘어 담긴 문자 사이에서는 문맥 정렬이 적용되지 않습니다. 문장부호의 시각 중심 정렬이 중요한 프로덕트 화면에는 `Lite` 또는 전체 가변 구성을 권장합니다.
@@ -43,16 +43,16 @@ Traject 1.1을 데스크톱 운영체제, 디자인 도구, 웹 프로덕트에 
 
 ```html
 <!-- 패키지의 web/ 폴더를 정적 에셋 경로에 그대로 복사한 경우 -->
-<link rel="preload" href="/fonts/traject/web/Traject_1.1-Lite.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/traject/web/Traject_1.2-Lite.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/traject/web/traject-lite.css">
 <link rel="stylesheet" href="/fonts/traject/web/traject-fallback.css">
 ```
 
-스타일시트 내부의 글꼴 경로는 각 CSS 파일 위치를 기준으로 한 상대 경로(`./Traject_1.1-Lite.woff2`)로 작성되어 있으므로 `web/` 디렉터리 구조를 그대로 유지해 배포합니다.
+스타일시트 내부의 글꼴 경로는 각 CSS 파일 위치를 기준으로 한 상대 경로(`./Traject_1.2-Lite.woff2`)로 작성되어 있으므로 `web/` 디렉터리 구조를 그대로 유지해 배포합니다.
 
 ## 3. 제로 CLS 폴백 CSS
 
-`web/traject-fallback.css`는 웹폰트를 내려받기 전에 먼저 렌더링되는 운영체제 기본 한글 서체의 크기와 세로 지표를 보정해 Traject와 동일한 줄 높이 및 글줄 길이를 맞추는 스타일시트입니다. 글꼴 교체가 일어나는 순간 텍스트 블록이 밀리는 현상(Cumulative Layout Shift, CLS)을 최소화합니다.
+`web/traject-fallback.css`는 웹폰트를 내려받기 전에 먼저 렌더링되는 운영체제 기본 한글 서체의 크기와 세로 지표를 보정해 Traject와 동일한 줄 높이와 글줄 길이를 맞추는 스타일시트입니다. 글꼴 교체가 일어나는 순간 텍스트 블록이 밀리는 현상(Cumulative Layout Shift, CLS)을 최소화합니다.
 
 ```css
 body {
@@ -62,40 +62,40 @@ body {
 
 | 폴백 패밀리명 | 보정 대상 시스템 서체 | `size-adjust` | `ascent-override` | `descent-override` | `line-gap-override` |
 |---|---|---|---|---|---|
-| `'Traject Fallback'` | macOS와 iOS의 Apple SD Gothic Neo | 100.82% | 94.44% | 23.92% | 0% |
+| `'Traject Fallback'` | macOS와 iOS의 Apple SD Gothic Neo | 101.32% | 93.98% | 23.81% | 0% |
 | `'Traject Fallback Malgun'` | Windows의 맑은 고딕 | 100% (잠정) | 95.21% | 24.12% | 0% |
 
-- **산출 기준**: Traject 1.1의 세로 지표(UPM 2048, typo 어센더 1950, 디센더 -494, 줄 간격 0)와 한영 혼용 표본 문장 224자의 HarfBuzz 전진폭 합계(커닝 활성화, 굵기 400 기준)를 바탕으로 계산했습니다.
+- **산출 기준**: Traject 1.2의 세로 지표(UPM 2048, typo 어센더 1950, 디센더 -494, 줄 간격 0)와 한영 혼용 표본 문장 224자의 HarfBuzz 전진폭 합계(커닝 활성화, 굵기 400 기준)를 바탕으로 계산했습니다.
   - `size-adjust` = Traject 표본 전진폭 합 / 폴백 서체 표본 전진폭 합
   - `ascent-override` = 1950 / 2048 / `size-adjust`
   - `descent-override` = 494 / 2048 / `size-adjust`
-- Apple SD Gothic Neo는 macOS 시스템 서체에서 직접 실측해 산출했습니다. 보정 후 줄 상자 높이는 Traject와 동일한 1.1934em이며, 한글 단일 음절 폭 오차는 약 0.9% 이내입니다.
+- Apple SD Gothic Neo는 macOS 시스템 서체에서 직접 실측해 산출했습니다. 보정 후 줄 상자 높이는 Traject와 동일한 1.1934em이며, 한글 단일 음절 폭 오차는 약 0.72%입니다.
 - 맑은 고딕은 Windows 실측 전 단계로 `size-adjust`를 잠정값인 100%로 설정했습니다. 세로 보정값 세 항목은 `size-adjust` 100% 기준에서 줄 상자 높이를 Traject와 정확히 동일하게 맞추는 수치이므로, 글꼴 로드 전후에 세로 줄 높이는 흔들리지 않으며 가로 글줄 길이만 미세하게 달라질 수 있습니다.
 - `local()`로 지정된 시스템 서체가 설치되어 있지 않은 운영체제에서는 브라우저가 해당 `@font-face`를 자동으로 건너뛰고 다음 폴백 서체로 넘어갑니다.
 
 ## 4. jsDelivr CDN
 
-별도의 파일 호스팅 없이 GitHub 릴리스 태그 `v1.1.0` 기준의 웹폰트 스타일시트를 CDN으로 즉시 연결할 수 있습니다. 태그 버전을 명시해 고정하면 추후 새 버전이 배포되더라도 운영 중인 화면에 예기치 않은 변화가 생기지 않습니다.
+별도의 파일 호스팅 없이 GitHub 릴리스 태그 `v1.2.0` 기준의 웹폰트 스타일시트를 CDN으로 즉시 연결할 수 있습니다. 태그 버전을 명시해 고정하면 추후 새 버전이 배포되더라도 운영 중인 화면에 예기치 않은 변화가 생기지 않습니다.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.1.0/web/traject-lite.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.1.0/web/traject-fallback.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.2.0/web/traject-lite.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.2.0/web/traject-fallback.css">
 ```
 
 다른 웹폰트 구성을 사용할 때는 스타일시트 URL만 교체합니다.
 
 | 구성 | CDN 스타일시트 URL |
 |---|---|
-| 전체 가변 | `https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.1.0/web/traject.css` |
-| 다이나믹 서브셋 | `https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.1.0/web/dynamic-subset/traject-dynamic-subset.css` |
-| 정적 6굵기 | `https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.1.0/web/traject-static.css` |
+| 전체 가변 | `https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.2.0/web/traject.css` |
+| 다이나믹 서브셋 | `https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.2.0/web/dynamic-subset/traject-dynamic-subset.css` |
+| 정적 6굵기 | `https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.2.0/web/traject-static.css` |
 
 ## 5. package.json 연동
 
-저장소 루트가 곧 npm 호환 패키지 루트이며, 패키지 이름은 `traject-font`, 버전은 `1.1.0`입니다. GitHub 저장소와 릴리스 태그를 지정해 의존성으로 설치할 수 있습니다.
+저장소 루트가 곧 npm 호환 패키지 루트이며, 패키지 이름은 `traject-font`, 버전은 `1.2.0`입니다. GitHub 저장소와 릴리스 태그를 지정해 의존성으로 설치할 수 있습니다.
 
 ```sh
-npm install github:dongna16/Traject#v1.1.0
+npm install github:dongna16/Traject#v1.2.0
 ```
 
 설치 후 `package.json`의 `exports` 경로 매핑을 통해 원하는 CSS와 글꼴 바이너리를 바로 불러옵니다.
@@ -109,7 +109,7 @@ npm install github:dongna16/Traject#v1.1.0
 | `traject-font/dynamic-subset.css` | `web/dynamic-subset/traject-dynamic-subset.css` |
 | `traject-font/fallback.css` | `web/traject-fallback.css` |
 | `traject-font/web/*.woff2`, `traject-font/web/static/*.woff2`, `traject-font/web/dynamic-subset/*.woff2` | 각 구성별 WOFF2 파일 |
-| `traject-font/fonts/Traject_1.1.ttf`, `traject-font/fonts/static/*.ttf` | 데스크톱용 TTF 파일 |
+| `traject-font/fonts/Traject_1.2.ttf`, `traject-font/fonts/static/*.ttf` | 데스크톱용 TTF 파일 |
 
 ```ts
 // 애플리케이션 진입점(Vite, webpack 등 CSS import를 지원하는 번들러 환경)
@@ -119,14 +119,14 @@ import 'traject-font/fallback.css';
 
 ## 6. Next.js (`next/font/local`)
 
-Next.js의 `next/font/local`을 사용하면 빌드 시점에 글꼴 에셋을 자체 호스팅 경로로 번들링하고 `preload` 태그를 자동으로 주입합니다. `web/Traject_1.1-Lite.woff2` 파일을 애플리케이션 소스 폴더 내부로 복사해 연결하는 구성을 권장합니다.
+Next.js의 `next/font/local`을 사용하면 빌드 시점에 글꼴 에셋을 자체 호스팅 경로로 번들링하고 `preload` 태그를 자동으로 주입합니다. `web/Traject_1.2-Lite.woff2` 파일을 애플리케이션 소스 폴더 내부로 복사해 연결하는 구성을 권장합니다.
 
 ```tsx
 // app/fonts.ts
 import localFont from 'next/font/local';
 
 export const traject = localFont({
-  src: './fonts/Traject_1.1-Lite.woff2', // web/Traject_1.1-Lite.woff2를 app/fonts/로 복사
+  src: './fonts/Traject_1.2-Lite.woff2', // web/Traject_1.2-Lite.woff2를 app/fonts/로 복사
   weight: '300 800',
   style: 'normal',
   display: 'swap',
@@ -162,7 +162,7 @@ body {
 
 ## 7. JDS와 젝트 프로덕트 전환
 
-`JECT-Study/JECT-Design-System`(JDS) 기반 웹 프로덕트의 기본 서체를 Traject 1.1로 마이그레이션할 때의 적용 절차입니다.
+`JECT-Study/JECT-Design-System`(JDS) 기반 웹 프로덕트의 기본 서체를 Traject 1.2로 마이그레이션할 때의 적용 절차입니다.
 
 ### 7.1 글꼴 연결
 
@@ -171,13 +171,13 @@ JDS 스타일시트는 타이포그래피 토큰에 글꼴 패밀리명만 선�
 1. 애플리케이션 진입점에서 기존 글꼴 스타일시트를 제거하고 `traject-font`(또는 `traject-lite.css`)와 `traject-font/fallback.css`를 한 번 불러옵니다.
 2. 제목, 레이블, 본문 타이포그래피 토큰의 글꼴 스택을 `'Traject', 'Traject Fallback', 'Traject Fallback Malgun', sans-serif`로 교체합니다. JDS 패키지 자체의 글꼴 토큰이 업데이트되기 전까지는 프로덕트의 전역 CSS에서 해당 변수를 동일한 글꼴 목록으로 재정의해 적용할 수 있습니다.
 3. 코드 블록과 인라인 코드에 지정된 고정폭(monospace) 글꼴 토큰은 변경하지 않고 그대로 유지합니다.
-4. Traject 1.1의 세로 지표는 기존 JDS 기본 서체와 동일한 typo 1950 / -494 / 0(UPM 2048) 규격이므로, 기존 `line-height` 토큰을 수정 없이 그대로 사용해도 컴포넌트 높이와 줄 간격이 동일하게 유지됩니다.
+4. Traject 1.2의 세로 지표는 기존 JDS 기본 서체와 동일한 typo 1950 / -494 / 0(UPM 2048) 규격이므로, 기존 `line-height` 토큰을 수정 없이 그대로 사용해도 컴포넌트 높이와 줄 간격이 동일하게 유지됩니다.
 
 ### 7.2 굵기 대응표
 
-기존과 동일한 숫자의 굵기 값을 그대로 지정하면 Traject의 획이 기존 대비 반 단계가량 가볍게 보입니다. 기존 화면의 시각적 농도와 세로획 두께를 맞추어야 할 때는 아래 실측 대응표의 가변 굵기 값을 참조합니다. 아래 수치는 500, 600, 700 중간 단계 재배분이 반영된 Traject 1.1 굵기 축 기준이며, 400~600은 세로획 두께가 정확히 일치하는 값이고 700은 축 상한에서의 근삿값입니다.
+기존과 동일한 숫자의 굵기 값을 그대로 지정하면 Traject의 획이 기존 대비 반 단계가량 가볍게 보입니다. 기존 화면의 시각적 농도와 세로획 두께를 맞추어야 할 때는 아래 실측 대응표의 가변 굵기 값을 참조합니다. 아래 수치는 500, 600, 700 중간 단계 재배분이 반영된 Traject 1.2 굵기 축 기준이며, 400~600은 세로획 두께가 정확히 일치하는 값이고 700은 축 상한에서의 근삿값입니다.
 
-| 기존 Pretendard 굵기 | Pretendard 한글 세로획(단위, UPM 2048 기준) | 대응하는 Traject 1.1 굵기(한글 / 라틴) |
+| 기존 Pretendard 굵기 | Pretendard 한글 세로획(단위, UPM 2048 기준) | 대응하는 Traject 1.2 굵기(한글 / 라틴) |
 |---|---|---|
 | 400 | 158.0 | 396 / 397 (동일 두께) |
 | 500 | 191.6 | 528 / 530 (동일 두께) |
@@ -186,7 +186,7 @@ JDS 스타일시트는 타이포그래피 토큰에 글꼴 패밀리명만 선�
 | 800 | 292.3 | 대응 굵기 없음(Traject 최대 800) |
 
 - 기존 UI와 시각적 무게감을 맞추는 것이 우선인 화면에는 표의 보정 굵기 값을 사용하고, 표준 CSS 굵기 단계(400, 500, 600, 700)와의 정합성이 중요한 화면에는 기존 숫자를 그대로 매핑합니다.
-- 기존 400, 500, 600은 각각 Traject 1.1의 `396 / 397`, `528 / 530`, `677 / 681`에서 한글과 라틴 세로획 두께가 정확히 일치합니다. 반면 기존 700(한글 258.8, 라틴 297.7)은 Traject 800 상한(한글 258.0, 라틴 296.0)을 소폭 초과하므로 `800 / 800`은 축 상한에 맞춘 가장 가까운 근삿값이며, 기존 800(한글 292.3, 라틴 338.3)은 최대 굵기인 800을 넘어 대응하는 두께가 없습니다.
+- 기존 400, 500, 600은 각각 Traject 1.2의 `396 / 397`, `528 / 530`, `677 / 681`에서 한글과 라틴 세로획 두께가 정확히 일치합니다. 반면 기존 700(한글 258.8, 라틴 297.7)은 Traject 800 상한(한글 258.0, 라틴 296.0)을 소폭 초과하므로 `800 / 800`은 축 상한에 맞춘 가장 가까운 근삿값이며, 기존 800(한글 292.3, 라틴 338.3)은 최대 굵기인 800을 넘어 대응하는 두께가 없습니다.
 - Traject 800(ExtraBold)은 24px 이상의 제목에만 사용하는 것을 권장합니다. 16px 이하의 작은 한글 UI 레이블에서는 복잡한 받침의 내부 여백이 좁아질 수 있으므로 600이나 700 사용을 권장합니다.
 
 ### 7.3 전환 점검 목록
@@ -194,4 +194,4 @@ JDS 스타일시트는 타이포그래피 토큰에 글꼴 패밀리명만 선�
 - 한글과 괄호, 하이픈, 콜론은 분리하지 않고 동일한 텍스트 노드 안에 배치합니다. 괄호만 별도의 `span` 태그로 감싸면 앞뒤 한글 문맥을 인식하지 못해 문맥 정렬(`calt`)이 해제됩니다([기능 안내](./features.md#calt-동작과-한계) 참고).
 - 데이터 테이블, 금액, 타이머처럼 자릿수 정렬이 필요한 숫자 요소에는 `font-feature-settings: 'tnum' 1`을 선언합니다.
 - 다이나믹 서브셋 구성을 선택한 화면에서는 `(젝트)`나 `오전:오후` 같은 한영 기호 혼용 표기를 점검하고, 조각 분리로 인해 문맥 정렬이 적용되지 않는다면 `Lite` 구성으로 전환합니다.
-- 마이그레이션 완료 후 Windows와 Android 실제 기기의 1배율(1x) 디스플레이 환경에서 12~16px 본문 및 레이블의 렌더링 품질을 최종 확인합니다.
+- 마이그레이션 완료 후 Windows와 Android 실제 기기의 1배율(1x) 디스플레이 환경에서 12~16px 본문과 레이블의 렌더링 품질을 최종 확인합니다.
