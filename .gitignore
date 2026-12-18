@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 빌드와 릴리스 임시 출력
+dist/
+.release-work/
+
+# 운영체제 잡파일
+.DS_Store

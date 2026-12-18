@@ -1,0 +1,46 @@
+# 빌드, 검증, 릴리스 스크립트
+
+이 저장소는 Traject(Sans)와 Traject Mono를 함께 관리하며, 두 서체의 스크립트와 릴리스를 서로 분리합니다. 경로 경계는 `scripts/common/traject_common.py` 한 곳에서 정의합니다.
+
+| 구분 | 경로 | 태그 | 아카이브 |
+| --- | --- | --- | --- |
+| Traject(Sans) | 루트 `fonts/`, `web/`, `docs/`, `package.json`, `LICENSE`, `CHANGELOG.md` | `sans-v*` (기존 `v1.1.0`~`v1.4.0` 유지) | `TrajectSans-v<버전>.zip`, `TrajectVariable.ttf` |
+| Traject Mono | `mono/` | `mono-v*` | `TrajectMono-v<버전>.zip`, `TrajectMonoPilot-*.ttf` |
+| 공용 도구 | `scripts/`, `tests/`, `.github/` | | |
+
+필요한 도구는 Python 3.14와 `fonttools`, `brotli`, `pyyaml`입니다. Mono 재현 빌드에는 `scripts/mono/build-inputs.json`에 고정한 도구 버전(`fonttools`, `skia-pathops`, `numpy`, `uharfbuzz`)이 추가로 필요합니다.
+
+## 스크립트
+
+| 스크립트 | 역할 |
+| --- | --- |
+| `scripts/sans/build.py` | 비공개 파이프라인의 릴리스 스테이징 트리를 입력으로 받아 Sans 허용 경로만 스테이징하고 검증합니다. 입력이 없으면 exit 1입니다. |
+| `scripts/sans/verify.py` | Sans 메타데이터(`name`, `head.fontRevision`), 고정 파일명, CSS 참조, `LICENSE`를 검증합니다. |
+| `scripts/sans/package.py` | 검증을 통과한 Sans 파일만 `TrajectSans-v<버전>.zip`으로 묶습니다. |
+| `scripts/sans/sync.py` | 경로 범위 동기화입니다. Sans 허용 경로만 갱신하고 `mono/`, `.github/`, `scripts/`, `tests/`, README는 절대 바꾸지 않습니다. |
+| `scripts/sans/release.py` | 태그 파싱, 입력 점검, 스테이징, 저장소 일치 확인, 패키징을 한 번에 실행합니다. |
+| `scripts/mono/build.py` | `build-inputs.json`의 입력 26개(파이프라인 모듈과 원천 TTF)와 도구 버전을 확인한 뒤 Mono를 재현 빌드합니다. 작업 공간 쓰기는 차단합니다. |
+| `scripts/mono/verify.py` | Mono 메타데이터, 고정폭(`post.isFixedPitch` 1, 폭 0, 550, 1100), `manifest.json` 해시, `mono/LICENSE`를 검증합니다. |
+| `scripts/mono/package.py` | 검증을 통과한 Mono 파일만 `TrajectMono-v<버전>.zip`으로 묶습니다. |
+| `scripts/mono/release.py` | 태그 파싱, 입력 점검, 재현 빌드와 저장소 폰트 비교, 패키징을 한 번에 실행합니다. |
+| `scripts/check_monorepo.py` | 경로 경계, 두 서체 메타데이터, `LICENSE` 분리, 워크플로 격리, 문서 원칙을 한 번에 검사합니다. |
+| `scripts/common/changelog.py` | CHANGELOG에서 한 버전 항목만 뽑아 릴리스 노트로 사용합니다. |
+
+## Traject(Sans) 릴리스 순서
+
+1. 비공개 작업 공간에서 새 버전을 빌드해 릴리스 스테이징 트리를 만듭니다.
+2. 경로 범위 동기화로 저장소에 반영합니다(전체 미러 복사는 사용하지 않습니다).
+
+   ```sh
+   python scripts/sans/sync.py --source-dir <스테이징 트리> --dry-run
+   python scripts/sans/sync.py --source-dir <스테이징 트리> --json /tmp/sans-sync.json
+   ```
+
+3. `CHANGELOG.md`에 새 버전 항목을 추가하고 `python scripts/check_monorepo.py`로 확인한 뒤 커밋합니다.
+4. `sans-vX.Y.Z` 주석 태그를 푸시하면 `release-sans.yml`이 입력 점검, 검증, 패키징, 발행을 실행합니다. 입력 비밀이 없으면 발행이 차단됩니다.
+
+## Traject Mono 릴리스 순서
+
+1. 비공개 작업 공간에서 새 버전을 빌드하고 `mono/fonts/`, `mono/manifest.json`, `mono/package.json`, `mono/CHANGELOG.md`, `scripts/mono/build-inputs.json`을 함께 갱신합니다.
+2. `python scripts/mono/release.py --version X.Y.Z --source-dir <작업 공간 루트> --out-dir /tmp/mono-release`로 재현 빌드와 패키징을 확인합니다.
+3. `mono-vX.Y.Z` 주석 태그를 푸시하면 `release-mono.yml`이 발행합니다. 최신 릴리스는 항상 Traject(Sans)에 남도록 `--latest=false`로 발행하고, `0.x`는 프리릴리스로 발행합니다.
