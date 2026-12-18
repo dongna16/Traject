@@ -1,7 +1,7 @@
 """Traject(Sans) 빌드 입력 점검, 스테이징, 검증, 패키징 공용 함수.
 
 Sans 바이너리와 웹폰트는 비공개 작업 공간의 파이프라인(UFO 원천 -> 가변 TTF -> 정적 6굵기, WOFF2, 서브셋, CSS)이
-만든 릴리스 스테이징 트리(예: build/traject-1.4/github-release)를 입력으로 받습니다. 이 저장소 스크립트는
+만든 릴리스 스테이징 트리(예: <path/to/workspace>/release-staging)를 입력으로 받습니다. 이 저장소 스크립트는
 (1) 입력이 모두 있는지 확인하고 없으면 차단(fail-closed), (2) 허용 경로만 스테이징, (3) 메타데이터와 경로를 검증,
 (4) Sans 파일만 묶은 TrajectSans-v<버전>.zip을 만듭니다. mono/ 파일은 어떤 단계에서도 읽거나 묶지 않습니다.
 """
@@ -20,6 +20,11 @@ FAMILY = "Traject"
 PACKAGE_NAME = "traject-font"
 TAG_PREFIX = "sans-v"
 LEGACY_TAG_PREFIX = "v"  # v1.1.0~v1.4.0(이력 보존용, 새 발행에는 sans-v* 사용)
+# 태그 정책: 1.5.0부터 Sans 릴리스는 sans-vX.Y.Z 태그로 발행하고, 같은 커밋에 vX.Y.Z 호환 태그를 함께 붙인다.
+# jsDelivr의 @latest와 semver 범위(@1, @1.5 등)는 v* 태그만 해석하므로, 호환 태그가 없으면 CDN이 v1.4.0에 멈춘다.
+# v* 호환 태그는 어떤 워크플로도 실행하지 않는다(release-sans.yml은 sans-v*, release-mono.yml은 mono-v*만 받음).
+COMPAT_TAG_PREFIX = "v"
+COMPAT_REQUIRED_FROM = (1, 5, 0)
 
 REQUIRED_INPUTS = (
     ["fonts/TrajectVariable.ttf"]
@@ -240,3 +245,30 @@ def package(repo: Path, version: str, out_dir: Path) -> dict:
     summ["assets"] = [a.name for a in assets] + ["SHA256SUMS.txt"]
     summ["mono_members"] = forbidden
     return summ
+
+
+def compat_tags(version: str) -> dict:
+    """버전별 태그 계획: 발행 태그(sans-v), 호환 태그(v), 호환 태그 필수 여부(1.5.0 이상)."""
+    v = C.parse_version(version)
+    return {"release_tag": f"{TAG_PREFIX}{version}", "compat_tag": f"{COMPAT_TAG_PREFIX}{version}",
+            "compat_required": v >= COMPAT_REQUIRED_FROM}
+
+
+def tag_commit(tag: str, repo: Path = C.REPO) -> str | None:
+    r = C.git("rev-parse", "-q", "--verify", f"refs/tags/{tag}^{{commit}}", cwd=repo, check=False).strip()
+    return r or None
+
+
+def check_compat_tags(version: str, repo: Path = C.REPO) -> dict:
+    """sans-vX.Y.Z와 vX.Y.Z가 같은 커밋을 가리키는지 확인한다(1.5.0 이상은 둘 다 필수)."""
+    plan = compat_tags(version)
+    rel, compat = tag_commit(plan["release_tag"], repo), tag_commit(plan["compat_tag"], repo)
+    errors = []
+    if plan["compat_required"]:
+        if rel is None:
+            errors.append(f"{plan['release_tag']} 태그가 없습니다")
+        if compat is None:
+            errors.append(f"{plan['compat_tag']} 호환 태그가 없습니다(jsDelivr @latest와 semver 범위 해석에 필요)")
+    if rel and compat and rel != compat:
+        errors.append(f"{plan['release_tag']}({rel[:12]})와 {plan['compat_tag']}({compat[:12]})가 서로 다른 커밋입니다")
+    return {**plan, "release_commit": rel, "compat_commit": compat, "errors": errors, "ok": not errors}

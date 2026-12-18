@@ -1,7 +1,11 @@
 # Traject(Sans) 전용 릴리스. sans-v* 태그만 처리하며 Sans 파일만 묶어 발행합니다.
-# - 기존 v1.1.0~v1.4.0 태그와 CDN 경로(@v1.4.0 등)에는 반응하지 않습니다.
-# - 재현 빌드 입력(비공개 파이프라인의 릴리스 스테이징 트리)이 확보되지 않으면 발행을 차단합니다(fail-closed).
-#   입력은 저장소 비밀 TRAJECT_SANS_INPUT_URL(tar.gz)과 TRAJECT_SANS_INPUT_SHA256으로 받습니다.
+# - 기존 v1.1.0~v1.4.0 태그와 앞으로 함께 붙이는 v* 호환 태그(jsDelivr용)에는 반응하지 않습니다.
+# - 자동 발행은 명시적 opt-in입니다. 저장소 변수 TRAJECT_SANS_AUTO_RELEASE가 정확히 'true'일 때만 발행 단계를 실행합니다.
+#   - 비활성(기본, 로컬 빌드 배포 모드): 태그 형식과 버전 정합성, Sans 정적 메타데이터, 저장소 경계만 검증하고 통과합니다.
+#     발행은 로컬에서 하므로 이 워크플로는 릴리스를 만들지 않고, 입력 비밀이 없어도 실패로 남지 않습니다.
+#   - 활성: 발행 단계에서 재현 빌드 입력(저장소 비밀 TRAJECT_SANS_INPUT_URL, TRAJECT_SANS_INPUT_SHA256)을 확인하고,
+#     하나라도 없거나 SHA-256이 다르거나 빌드와 검증이 실패하면 발행을 차단합니다(fail-closed).
+# - 수동 실행은 mode=verify-only(기본) 또는 publish를 받으며, publish도 opt-in이 활성일 때만 허용합니다.
 # - mono/와 TrajectMono* 파일은 어떤 단계에서도 아카이브에 넣지 않습니다.
 name: Release Traject (Sans)
 
@@ -14,17 +18,30 @@ on:
       tag:
         description: "이미 푸시된 Sans 태그(sans-vX.Y.Z)"
         required: true
+      mode:
+        description: "verify-only(비발행 검증) 또는 publish(opt-in 활성 시에만 발행)"
+        type: choice
+        options:
+          - verify-only
+          - publish
+        default: verify-only
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-sans
   cancel-in-progress: false
 
 jobs:
-  release:
+  verify:
+    name: Verify (non-publish)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.gate.outputs.publish }}
+      version: ${{ steps.gate.outputs.version }}
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
     steps:
@@ -50,6 +67,57 @@ jobs:
 
       - name: Repository boundary checks
         run: python scripts/check_monorepo.py
+
+      - name: Sans static metadata
+        run: python scripts/sans/verify.py --version "${TAG#sans-v}" --require-changelog
+
+      - name: Release gate (opt-in and version consistency)
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+          MODE: ${{ github.event.inputs.mode || '' }}
+          AUTO_RELEASE: ${{ vars.TRAJECT_SANS_AUTO_RELEASE }}
+        run: |
+          set -euo pipefail
+          python scripts/common/release_gate.py --typeface sans --tag "$TAG" --event "$EVENT" \
+            --mode "$MODE" --auto-release "$AUTO_RELEASE" \
+            --github-output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Publish (opt-in, fail-closed)
+    needs: verify
+    if: needs.verify.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - name: Confirm opt-in
+        env:
+          AUTO_RELEASE: ${{ vars.TRAJECT_SANS_AUTO_RELEASE }}
+        run: |
+          set -euo pipefail
+          if [ "${AUTO_RELEASE:-}" != "true" ]; then
+            echo "::error::자동 발행 opt-in(TRAJECT_SANS_AUTO_RELEASE)이 'true'가 아니어서 발행을 차단합니다."
+            exit 1
+          fi
+          if ! printf '%s' "$TAG" | grep -Eq '^sans-v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::sans-vX.Y.Z 형식의 태그가 아닙니다: $TAG"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install verification tools
+        run: python -m pip install "fonttools==4.69.1" "brotli==1.2.1" "pyyaml>=6"
 
       - name: Fetch Sans build input (fail-closed)
         env:
@@ -106,3 +174,4 @@ jobs:
             "$dist/TrajectSans-v$ver.zip" \
             "$dist/TrajectVariable.ttf" \
             "$dist/SHA256SUMS.txt"
+          echo "jsDelivr 호환을 위해 같은 커밋에 v$ver 태그가 있어야 합니다(scripts/README.md 참고)." >> "$GITHUB_STEP_SUMMARY"

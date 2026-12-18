@@ -8,7 +8,10 @@
   3. Mono 메타데이터: mono/manifest.json 해시, name, head.fontRevision, post.isFixedPitch, 폭 {0, 550, 1100}, mono/LICENSE
   4. 패키지 분리: 루트 package.json에 mono 경로 없음, mono/package.json은 별도 이름과 private
   5. LICENSE 분리: 루트는 Traject 고지 3줄과 표준 SIL OFL 1.1, mono/는 원천별 고지 5줄과 같은 전문
-  6. 워크플로 격리: release-sans.yml은 sans-v*만, release-mono.yml은 mono-v*만, 입력 미확보 차단, Mono는 --latest=false
+  6. 워크플로 격리: release-sans.yml은 sans-v*만, release-mono.yml은 mono-v*만, v* 태그는 어떤 워크플로도 시작하지 않음
+     자동 발행 opt-in 분리: verify 작업은 비밀 없이 비발행 검증만, publish 작업은 vars.TRAJECT_*_AUTO_RELEASE == 'true'일 때만
+     실행하고 입력 미확보 시 exit 1(fail-closed), Mono는 --latest=false, 발행 판정표 검사
+  6-1. 태그 정책: 기존 v1.1.0~v1.4.0 유지, sans-vX.Y.Z와 vX.Y.Z 호환 태그 같은 커밋, Mono 커밋에 v* 단독 태그 없음
   7. 문서: 두 CHANGELOG의 현재 버전 항목, 한영 README 상단 표와 동영 확정 원칙(공식 서체, 릴리스 노트 섹션 없음, 미공개 표기)
   8. --base-ref: 기준 대비 Sans 자산이 바뀌었으면 루트 package.json 버전도, mono/fonts가 바뀌었으면 mono 버전도 바뀌었는지
   9. --sans-frozen-ref: 기준 커밋과 Sans 경로(fonts, web, docs, package.json, LICENSE) 전 파일 SHA-256이 같은지
@@ -34,6 +37,7 @@ sys.path.insert(0, str(HERE / "mono"))
 import traject_common as C  # noqa: E402
 import sans_lib as S  # noqa: E402
 import monolib_release as M  # noqa: E402
+import release_gate  # noqa: E402,F401
 
 REPO = C.REPO
 SHARED_TOOLING = [".github/", "scripts/", "tests/", ".gitignore"]
@@ -120,6 +124,24 @@ def glob_match(pattern: str, tag: str) -> bool:
     return fnmatch.fnmatchcase(tag, pattern)
 
 
+RELEASE_WORKFLOWS = (("release-sans.yml", "sans-v", "sans", "TRAJECT_SANS_AUTO_RELEASE"),
+                     ("release-mono.yml", "mono-v", "mono", "TRAJECT_MONO_AUTO_RELEASE"))
+TAG_PROBE = ["v1.1.0", "v1.4.0", "v1.5.0", "v2.0.0", "sans-v1.5.0", "mono-v0.1.0", "mono-v1.0.0"]
+
+
+def workflow_tag_hits(d: dict, tags) -> list[str]:
+    """GitHub 규칙대로 push 이벤트가 이 태그들에서 워크플로를 시작하는지 흉내 낸다.
+    push에 branches만 있고 tags가 없으면 태그 푸시로는 시작하지 않는다."""
+    push = (d.get("on") or {}).get("push") if isinstance(d.get("on"), dict) else None
+    if push is None:
+        return []
+    push = push or {}
+    pats = push.get("tags")
+    if pats is None:
+        return [] if ("branches" in push or "branches-ignore" in push) else list(tags)
+    return [t for t in tags if any(glob_match(p, t) for p in pats)]
+
+
 def check_workflows(ck: Checks):
     wf = REPO / ".github/workflows"
     files = {p.name: p for p in sorted(wf.glob("*.yml"))}
@@ -132,22 +154,60 @@ def check_workflows(ck: Checks):
             return
         parsed[n] = d
         ck.add(f"{n} YAML 파싱", isinstance(d, dict) and "jobs" in d)
-    probe = ["v1.1.0", "v1.4.0", "v2.0.0", "sans-v1.5.0", "mono-v0.1.0", "mono-v1.0.0"]
-    for n, prefix in (("release-sans.yml", "sans-v"), ("release-mono.yml", "mono-v")):
+    v_hits = {n: workflow_tag_hits(d, [t for t in TAG_PROBE if t.startswith("v")]) for n, d in parsed.items()}
+    ck.add("v* 태그(기존 v1.1.0~v1.4.0, 호환 태그 v1.5.0 등)는 어떤 워크플로도 시작하지 않음",
+           not any(v_hits.values()), v_hits)
+    for n, prefix, typeface, var in RELEASE_WORKFLOWS:
         d, text = parsed[n], files[n].read_text(encoding="utf-8")
         tags = d["on"]["push"]["tags"]
-        hits = [t for t in probe if any(glob_match(p, t) for p in tags)]
-        ck.add(f"{n} 트리거는 {prefix}* 태그만", tags == [f"{prefix}*"] and all(t.startswith(prefix) for t in hits)
+        hits = workflow_tag_hits(d, TAG_PROBE)
+        ck.add(f"{n} 트리거는 {prefix}* 태그만", tags == [f"{prefix}*"] and hits == [t for t in TAG_PROBE if t.startswith(prefix)]
                and "branches" not in d["on"]["push"], {"tags": tags, "matches": hits})
-        steps = [s for j in d["jobs"].values() for s in j["steps"]]
-        runs = "\n".join(s.get("run", "") for s in steps)
-        ck.add(f"{n} 입력 미확보 차단(비밀 없으면 exit 1)",
-               "exit 1" in runs and "INPUT_URL" in runs and "INPUT_SHA256" in runs and "sha256sum -c" in runs)
-        other = "mono" if prefix == "sans-v" else "sans"
-        ck.add(f"{n}는 다른 서체 스크립트를 호출하지 않음", f"scripts/{other}/" not in runs)
-        publish = "\n".join(s.get("run", "") for s in steps if s.get("name") == "Publish GitHub release")
-        isolation = "\n".join(s.get("run", "") for s in steps if s.get("name") == "Check archive isolation")
-        if prefix == "sans-v":
+        inputs = (d["on"].get("workflow_dispatch") or {}).get("inputs", {})
+        mode = inputs.get("mode", {})
+        ck.add(f"{n} 수동 실행 mode 입력(verify-only 기본, publish)",
+               mode.get("type") == "choice" and mode.get("options") == ["verify-only", "publish"]
+               and mode.get("default") == "verify-only" and "tag" in inputs, mode)
+        jobs = d["jobs"]
+        ck.add(f"{n} 작업은 verify와 publish 두 개", set(jobs) == {"verify", "publish"}, sorted(jobs))
+        if set(jobs) != {"verify", "publish"}:
+            continue
+        vj, pj = jobs["verify"], jobs["publish"]
+        vsteps, psteps = vj["steps"], pj["steps"]
+        vruns = "\n".join(s.get("run", "") for s in vsteps)
+        pruns = "\n".join(s.get("run", "") for s in psteps)
+        vtext = yaml_dump(vj)
+        ck.add(f"{n} 최상위 권한 contents: read, verify 읽기, publish만 contents: write",
+               d.get("permissions") == {"contents": "read"} and vj.get("permissions") == {"contents": "read"}
+               and pj.get("permissions") == {"contents": "write"},
+               {"top": d.get("permissions"), "verify": vj.get("permissions"), "publish": pj.get("permissions")})
+        gate = [s for s in vsteps if s.get("id") == "gate"]
+        genv = gate[0].get("env", {}) if gate else {}
+        ck.add(f"{n} verify: opt-in 게이트(vars.{var})와 버전 정합성, 정적 메타데이터, 경계 검사",
+               bool(gate) and genv.get("AUTO_RELEASE") == f"${{{{ vars.{var} }}}}"
+               and f"release_gate.py --typeface {typeface}" in vruns and "--github-output \"$GITHUB_OUTPUT\"" in vruns
+               and "--summary \"$GITHUB_STEP_SUMMARY\"" in vruns and "scripts/check_monorepo.py" in vruns
+               and f"scripts/{typeface}/verify.py" in vruns
+               and vj.get("outputs", {}).get("publish") == "${{ steps.gate.outputs.publish }}", genv)
+        ck.add(f"{n} verify: 비밀 참조, 입력 내려받기, 발행 명령 없음(비발행 검증만)",
+               "secrets." not in vtext and "gh release" not in vtext and "INPUT_URL" not in vtext and "curl" not in vtext)
+        ck.add(f"{n} publish: verify 통과와 opt-in 판정 시에만 실행",
+               pj.get("needs") == "verify" and str(pj.get("if", "")).replace(" ", "") == "needs.verify.outputs.publish=='true'",
+               {"needs": pj.get("needs"), "if": pj.get("if")})
+        confirm = [s for s in psteps if s.get("name") == "Confirm opt-in"]
+        ck.add(f"{n} publish: 첫 단계에서 opt-in 재확인('true'가 아니면 exit 1)",
+               bool(confirm) and psteps[0] is confirm[0]
+               and confirm[0].get("env", {}).get("AUTO_RELEASE") == f"${{{{ vars.{var} }}}}"
+               and '"${AUTO_RELEASE:-}" != "true"' in confirm[0].get("run", "") and "exit 1" in confirm[0].get("run", ""))
+        fetch = "\n".join(s.get("run", "") for s in psteps if "fail-closed" in s.get("name", ""))
+        ck.add(f"{n} publish: 입력 미확보 차단(비밀 없거나 SHA-256 불일치면 exit 1)",
+               "exit 1" in fetch and "INPUT_URL" in fetch and "INPUT_SHA256" in fetch and "sha256sum -c" in fetch
+               and f"scripts/{typeface}/release.py" in pruns)
+        other = "mono" if typeface == "sans" else "sans"
+        ck.add(f"{n}는 다른 서체 스크립트를 호출하지 않음", f"scripts/{other}/" not in vruns + pruns)
+        publish = "\n".join(s.get("run", "") for s in psteps if s.get("name") == "Publish GitHub release")
+        isolation = "\n".join(s.get("run", "") for s in psteps if s.get("name") == "Check archive isolation")
+        if typeface == "sans":
             ok = ("TrajectSans-v$ver.zip" in publish and "--latest" in publish and "--latest=false" not in publish
                   and "TrajectMono" not in publish and "mono/" not in publish and "TrajectMono" in isolation)
             ck.add(f"{n} 아카이브 패턴 TrajectSans-v<ver>.zip, 최신 릴리스 지정, Mono 에셋 없음", ok)
@@ -155,11 +215,71 @@ def check_workflows(ck: Checks):
             ok = ("TrajectMono-v$ver.zip" in publish and "--latest=false" in publish and "--prerelease" in publish
                   and "TrajectVariable" not in publish and "TrajectSans" not in publish and "TrajectVariable" in isolation)
             ck.add(f"{n} 아카이브 패턴 TrajectMono-v<ver>.zip, --latest=false, 0.x 프리릴리스, Sans 에셋 없음", ok)
-        ck.add(f"{n} 권한은 contents: write만", d.get("permissions") == {"contents": "write"}, d.get("permissions"))
-        ck.add(f"{n} 사용자 입력을 run에 직접 보간하지 않음", "${{ github.event.inputs" not in runs and "${{ inputs." not in runs)
+        ck.add(f"{n} 사용자 입력을 run에 직접 보간하지 않음",
+               "${{ github.event.inputs" not in vruns + pruns and "${{ inputs." not in vruns + pruns and "${{ vars." not in vruns + pruns)
+        gh_text = text.count("gh release create")
+        ck.add(f"{n} 발행 명령은 publish 작업에 한 번만", gh_text == 1 and "gh release create" in publish)
     v = parsed["verify-monorepo.yml"]
-    ck.add("verify-monorepo.yml은 태그 발행 없이 읽기 권한만",
-           v.get("permissions") == {"contents": "read"} and "gh release" not in files["verify-monorepo.yml"].read_text())
+    ck.add("verify-monorepo.yml은 태그 발행 없이 읽기 권한만, 브랜치 푸시와 PR에서만 실행",
+           v.get("permissions") == {"contents": "read"} and "gh release" not in files["verify-monorepo.yml"].read_text()
+           and "tags" not in (v["on"].get("push") or {}))
+    check_gate_matrix(ck)
+
+
+def yaml_dump(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False)
+
+
+def check_gate_matrix(ck: Checks):
+    """release_gate.decide 판정표: 기본 비발행 통과, opt-in 활성 시 발행, publish 요청은 opt-in 없으면 차단."""
+    import release_gate as G
+
+    cases = [
+        ("push", "", None, (False, False)),
+        ("push", "", "", (False, False)),
+        ("push", "", "false", (False, False)),
+        ("push", "", "True", (False, False)),
+        ("push", "", "1", (False, False)),
+        ("push", "", "yes", (False, False)),
+        ("push", "", "true", (True, False)),
+        ("workflow_dispatch", "", None, (False, False)),
+        ("workflow_dispatch", "verify-only", "true", (False, False)),
+        ("workflow_dispatch", "publish", None, (False, True)),
+        ("workflow_dispatch", "publish", "false", (False, True)),
+        ("workflow_dispatch", "publish", "true", (True, False)),
+        ("workflow_dispatch", "release", "true", (False, True)),
+        ("schedule", "", "true", (False, True)),
+    ]
+    bad = []
+    for ev, mode, var, want in cases:
+        dct = G.decide(ev, mode, var)
+        if (dct["publish"], dct["blocked"]) != want:
+            bad.append({"event": ev, "mode": mode, "var": var, "got": (dct["publish"], dct["blocked"]), "want": want})
+    ck.add(f"발행 판정표 {len(cases)}건(기본 비발행 통과, 'true'만 opt-in, publish 요청은 opt-in 없으면 차단)", not bad, bad)
+
+
+def check_tags(ck: Checks):
+    """로컬에 있는 태그 기준 정책 확인: 기존 v1.1.0~v1.4.0 유지, sans-vX와 vX는 같은 커밋, Mono 커밋에 v* 단독 태그 없음."""
+    names = [x for x in C.git("tag", "-l").splitlines() if x]
+    commit = {n: S.tag_commit(n) for n in names}
+    missing_legacy = [t for t in ("v1.1.0", "v1.2.0", "v1.3.0", "v1.4.0") if t not in commit]
+    sans_bad = []
+    for n in names:
+        if n.startswith(S.TAG_PREFIX):
+            ver = n[len(S.TAG_PREFIX):]
+            rep = S.check_compat_tags(ver) if C.SEMVER.match(ver) else {"ok": False, "errors": ["형식 오류"]}
+            if not rep["ok"]:
+                sans_bad.append({n: rep["errors"]})
+    mono_bad = []
+    for n in names:
+        if n.startswith(M.TAG_PREFIX):
+            shared = [x for x in names if x.startswith("v") and commit[x] == commit[n]
+                      and f"{S.TAG_PREFIX}{x[1:]}" not in names]
+            if shared or n[len(M.TAG_PREFIX):].startswith("v"):
+                mono_bad.append({n: shared})
+    ck.add("기존 v1.1.0~v1.4.0 태그 존재(로컬에 태그가 있을 때)", not names or not missing_legacy, missing_legacy)
+    ck.add("sans-vX.Y.Z와 vX.Y.Z 호환 태그는 같은 커밋(1.5.0 이상은 둘 다 필수)", not sans_bad, sans_bad)
+    ck.add("Mono 태그 커밋에 v* 단독 태그 없음", not mono_bad, mono_bad)
 
 
 def check_docs(ck: Checks, sans_version, mono_version):
@@ -178,6 +298,15 @@ def check_docs(ck: Checks, sans_version, mono_version):
     dead = re.findall(r"releases/tag/mono-v[0-9.]+", ko + en)
     ck.add("미공개 Mono 릴리스로 가는 링크 없음(미공개 표기)", (not dead) and "미공개(`mono-v0.1.0` 발행 예정)" in ko
            and "Unreleased (planned as `mono-v0.1.0`)" in en, dead)
+    ch = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
+    sr = (REPO / "scripts/README.md").read_text(encoding="utf-8")
+    mch = (REPO / "mono/CHANGELOG.md").read_text(encoding="utf-8")
+    ck.add("태그 정책 문서화(sans-vX.Y.Z와 같은 커밋 vX.Y.Z 호환 태그, Mono는 v* 없음)",
+           all(s in ch for s in ("`sans-vX.Y.Z`", "`vX.Y.Z` 호환 태그", "`@latest`", "`v*` 태그를 붙이지 않습니다"))
+           and all(s in sr for s in ("`sans-vX.Y.Z`", "`vX.Y.Z` 호환 태그", "--check-compat-tags"))
+           and "`v*` 태그는 붙이지 않습니다" in mch)
+    ck.add("발행 방식 문서화(로컬 빌드 배포 기본, Actions 자동 발행 opt-in, fail-closed)",
+           all(s in sr for s in ("로컬 빌드 배포 모드", "TRAJECT_SANS_AUTO_RELEASE", "TRAJECT_MONO_AUTO_RELEASE", "verify-only", "fail-closed")))
     ck.add("Sans 기존 다운로드와 CDN 링크 유지", "releases/latest" in ko and "@v1.4.0/web/traject-lite.css" in ko
            and "releases/latest" in en and "@v1.4.0/web/traject-lite.css" in en)
 
@@ -287,6 +416,7 @@ def main(argv=None):
     check_packages(ck)
     check_licenses(ck)
     check_workflows(ck)
+    check_tags(ck)
     check_docs(ck, sans_version, mv["version"])
     if a.base_ref:
         out["changed_vs_base"] = check_base(ck, a.base_ref)

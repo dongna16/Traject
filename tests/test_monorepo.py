@@ -1,10 +1,11 @@
-"""Traject 단일 저장소 회귀 테스트(Sans와 Mono 경계, fail-closed 차단, 아카이브 격리, 경로 범위 동기화 리허설).
+"""Traject 단일 저장소 회귀 테스트(Sans와 Mono 경계, fail-closed 차단, 아카이브 격리, 경로 범위 동기화 리허설,
+자동 발행 opt-in 게이트, 워크플로 트리거와 태그 정책).
 
   python -m unittest discover -s tests -v
 
 비공개 빌드 입력이 없는 환경(GitHub 러너 등)에서도 통과하도록 구성했습니다. 아래 환경 변수가 있으면 실제 릴리스
 파이프라인 통합 테스트도 실행합니다.
-  TRAJECT_SANS_SOURCE_DIR   Sans 릴리스 스테이징 트리(예: build/traject-1.4/github-release)
+  TRAJECT_SANS_SOURCE_DIR   Sans 릴리스 스테이징 트리(예: <path/to/workspace>/release-staging)
   TRAJECT_MONO_SOURCE_DIR   Mono 비공개 작업 공간 루트(scripts/mono/build-inputs.json 기준)
 """
 from __future__ import annotations
@@ -163,6 +164,213 @@ class Boundaries(unittest.TestCase):
         self.assertTrue(ck.ok, ck.results)
         self.assertEqual(detail["protected_deleted"], [])
         self.assertEqual(detail["protected_changed"], [])
+
+
+class ReleaseGate(unittest.TestCase):
+    """자동 발행은 vars.TRAJECT_*_AUTO_RELEASE == 'true'일 때만, 기본은 비발행 검증 통과(로컬 빌드 배포 모드)."""
+
+    def gate(self, *args):
+        with tempfile.TemporaryDirectory() as tmp:
+            out, summ = Path(tmp) / "out", Path(tmp) / "summary"
+            r = run("scripts/common/release_gate.py", *args, "--github-output", out, "--summary", summ)
+            outputs = dict(x.split("=", 1) for x in out.read_text().splitlines()) if out.exists() else {}
+            return r, outputs, summ.read_text(encoding="utf-8") if summ.exists() else ""
+
+    def test_decide_matrix(self):
+        import release_gate as G
+
+        for var in (None, "", "false", "True", "TRUE", "1", "yes", "on"):
+            d = G.decide("push", "", var)
+            self.assertEqual((d["publish"], d["blocked"]), (False, False), var)
+            d = G.decide("workflow_dispatch", "publish", var)
+            self.assertEqual((d["publish"], d["blocked"]), (False, True), var)
+        self.assertEqual(G.decide("push", "", "true")["publish"], True)
+        self.assertEqual(G.decide("push", "", " true ")["publish"], True)
+        self.assertEqual(G.decide("workflow_dispatch", "", "true")["publish"], False)
+        self.assertEqual(G.decide("workflow_dispatch", "verify-only", "true")["publish"], False)
+        self.assertEqual(G.decide("workflow_dispatch", "publish", "true")["publish"], True)
+        self.assertTrue(G.decide("workflow_dispatch", "release", "true")["blocked"])
+        self.assertTrue(G.decide("push", "publish", "true")["blocked"])
+        self.assertTrue(G.decide("schedule", "", "true")["blocked"])
+
+    def test_sans_push_default_is_non_publish_green(self):
+        r, o, s = self.gate("--typeface", "sans", "--tag", "sans-v1.4.0", "--event", "push", "--auto-release", "")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(o, {"publish": "false", "version": "1.4.0"})
+        self.assertIn("로컬 빌드 배포 모드로 발행 단계를 건너뜁니다", s)
+        self.assertIn("::notice", r.stdout)
+
+    def test_mono_push_default_is_non_publish_green(self):
+        r, o, s = self.gate("--typeface", "mono", "--tag", "mono-v0.1.0", "--event", "push")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(o, {"publish": "false", "version": "0.1.0"})
+        self.assertIn("로컬 빌드 배포 모드", s)
+
+    def test_opt_in_enables_publish(self):
+        for tf, tag in (("sans", "sans-v1.4.0"), ("mono", "mono-v0.1.0")):
+            r, o, _ = self.gate("--typeface", tf, "--tag", tag, "--event", "push", "--auto-release", "true")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(o["publish"], "true")
+            r, o, _ = self.gate("--typeface", tf, "--tag", tag, "--event", "workflow_dispatch", "--mode", "publish",
+                                "--auto-release", "true")
+            self.assertEqual((r.returncode, o["publish"]), (0, "true"))
+
+    def test_dispatch_publish_without_opt_in_blocked(self):
+        for tf, tag in (("sans", "sans-v1.4.0"), ("mono", "mono-v0.1.0")):
+            r, o, s = self.gate("--typeface", tf, "--tag", tag, "--event", "workflow_dispatch", "--mode", "publish")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("[fail-closed]", r.stderr)
+            self.assertEqual(o["publish"], "false")
+            self.assertIn("차단", s)
+            r, o, _ = self.gate("--typeface", tf, "--tag", tag, "--event", "workflow_dispatch", "--mode", "verify-only",
+                                "--auto-release", "true")
+            self.assertEqual((r.returncode, o["publish"]), (0, "false"))
+
+    def test_version_consistency_blocks(self):
+        bad = [("sans", "sans-v1.5.0"), ("sans", "v1.4.0"), ("sans", "v1.5.0"), ("sans", "mono-v0.1.0"),
+               ("mono", "mono-v0.2.0"), ("mono", "v0.1.0"), ("mono", "sans-v1.4.0"), ("sans", "sans-v1.4")]
+        for tf, tag in bad:
+            r, o, _ = self.gate("--typeface", tf, "--tag", tag, "--event", "push", "--auto-release", "true")
+            self.assertEqual(r.returncode, 1, (tf, tag))
+            self.assertEqual(o.get("publish"), "false", (tf, tag))
+
+
+def load_workflow(name):
+    try:
+        import yaml
+    except ImportError:
+        return None
+    d = yaml.safe_load((REPO / ".github/workflows" / name).read_text(encoding="utf-8"))
+    if "on" not in d and True in d:
+        d["on"] = d.pop(True)
+    return d
+
+
+def bash_step(name, step_name, job, env, cwd=REPO):
+    d = load_workflow(name)
+    step = next(s for s in d["jobs"][job]["steps"] if s.get("name") == step_name)
+    full = {k: v for k, v in CLEAN_ENV.items() if not k.startswith("GITHUB_")}
+    full["PATH"] = str(Path(PY).parent) + os.pathsep + full.get("PATH", "")
+    full.update(env)
+    return subprocess.run(["bash", "-c", step["run"]], cwd=cwd, capture_output=True, text=True, env=full)
+
+
+@unittest.skipUnless(load_workflow("release-sans.yml") is not None, "PyYAML 없음")
+class Workflows(unittest.TestCase):
+    """워크플로 YAML을 실제로 읽어 트리거와 opt-in 분리, fail-closed 단계를 확인한다."""
+
+    WF = ("release-sans.yml", "release-mono.yml", "verify-monorepo.yml")
+
+    def test_v_tags_start_no_workflow(self):
+        import check_monorepo as K
+
+        probe = ["v1.1.0", "v1.4.0", "v1.5.0", "v2.0.0", "sans-v1.5.0", "mono-v0.1.0"]
+        hits = {n: K.workflow_tag_hits(load_workflow(n), probe) for n in self.WF}
+        self.assertEqual(hits, {"release-sans.yml": ["sans-v1.5.0"], "release-mono.yml": ["mono-v0.1.0"],
+                                "verify-monorepo.yml": []})
+
+    def test_publish_job_is_gated(self):
+        for n, var in (("release-sans.yml", "TRAJECT_SANS_AUTO_RELEASE"), ("release-mono.yml", "TRAJECT_MONO_AUTO_RELEASE")):
+            d = load_workflow(n)
+            v, p = d["jobs"]["verify"], d["jobs"]["publish"]
+            self.assertEqual(p["needs"], "verify")
+            self.assertEqual(p["if"], "needs.verify.outputs.publish == 'true'")
+            self.assertEqual(p["permissions"], {"contents": "write"})
+            self.assertEqual(v["permissions"], {"contents": "read"})
+            self.assertEqual(d["permissions"], {"contents": "read"})
+            vt = str(v)
+            self.assertNotIn("secrets.", vt)
+            self.assertNotIn("gh release", vt)
+            self.assertIn(f"vars.{var}", str(next(s for s in v["steps"] if s.get("id") == "gate")["env"]))
+
+    def test_verify_gate_step_default_green(self):
+        for n, tag in (("release-sans.yml", "sans-v1.4.0"), ("release-mono.yml", "mono-v0.1.0")):
+            with tempfile.TemporaryDirectory() as tmp:
+                out, summ = Path(tmp) / "o", Path(tmp) / "s"
+                r = bash_step(n, "Release gate (opt-in and version consistency)", "verify",
+                              {"TAG": tag, "EVENT": "push", "MODE": "", "AUTO_RELEASE": "",
+                               "GITHUB_OUTPUT": str(out), "GITHUB_STEP_SUMMARY": str(summ)})
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertIn("publish=false", out.read_text())
+                self.assertIn("로컬 빌드 배포 모드", summ.read_text(encoding="utf-8"))
+
+    def test_publish_confirm_and_input_fail_closed(self):
+        for n, tag in (("release-sans.yml", "sans-v1.4.0"), ("release-mono.yml", "mono-v0.1.0")):
+            with tempfile.TemporaryDirectory() as tmp:
+                r = bash_step(n, "Confirm opt-in", "publish", {"TAG": tag, "AUTO_RELEASE": ""})
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn("::error::", r.stdout)
+                r = bash_step(n, "Confirm opt-in", "publish", {"TAG": tag, "AUTO_RELEASE": "True"})
+                self.assertEqual(r.returncode, 1, r.stdout)
+                r = bash_step(n, "Confirm opt-in", "publish", {"TAG": tag, "AUTO_RELEASE": "true"})
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                genv = Path(tmp) / "env"
+                step = next(s["name"] for s in load_workflow(n)["jobs"]["publish"]["steps"] if "fail-closed" in s.get("name", ""))
+                for url, sha in (("", ""), ("https://example.invalid/x.tar.gz", ""), ("", "0" * 64)):
+                    r = bash_step(n, step, "publish", {"INPUT_URL": url, "INPUT_SHA256": sha, "RUNNER_TEMP": tmp,
+                                                       "GITHUB_ENV": str(genv)})
+                    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                    self.assertIn("발행을 차단합니다", r.stdout)
+                self.assertFalse(genv.exists())
+
+
+class CompatTags(unittest.TestCase):
+    """1.5.0부터 sans-vX.Y.Z와 vX.Y.Z 호환 태그가 같은 커밋이어야 한다."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name)
+        g = lambda *a: subprocess.run(["git", *a], cwd=self.repo, check=True, capture_output=True)  # noqa: E731
+        self.g = g
+        g("init", "-q")
+        for i in (1, 2):
+            (self.repo / "f.txt").write_text(str(i))
+            g("add", "f.txt")
+            g("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", f"c{i}")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def tag(self, name, ref="HEAD"):
+        self.g("-c", "user.name=t", "-c", "user.email=t@example.invalid", "tag", "-a", name, "-m", name, ref)
+
+    def check(self, version):
+        import sans_lib as S
+
+        return S.check_compat_tags(version, self.repo)
+
+    def cli(self, tag):
+        return run("scripts/sans/release.py", "--tag", tag, "--check-compat-tags", "--repo", self.repo)
+
+    def test_same_commit_passes(self):
+        self.tag("sans-v1.5.0")
+        self.tag("v1.5.0")
+        self.assertTrue(self.check("1.5.0")["ok"])
+        r = self.cli("sans-v1.5.0")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("태그 정책 통과", r.stdout)
+
+    def test_missing_compat_tag_blocked(self):
+        self.tag("sans-v1.5.0")
+        rep = self.check("1.5.0")
+        self.assertFalse(rep["ok"])
+        self.assertTrue(any("호환 태그가 없습니다" in e for e in rep["errors"]))
+        self.assertEqual(self.cli("sans-v1.5.0").returncode, 1)
+
+    def test_different_commit_blocked(self):
+        self.tag("sans-v1.5.0")
+        self.tag("v1.5.0", "HEAD~1")
+        self.assertFalse(self.check("1.5.0")["ok"])
+        self.assertEqual(self.cli("sans-v1.5.0").returncode, 1)
+
+    def test_legacy_versions_need_only_v_tag(self):
+        self.tag("v1.4.0")
+        self.assertTrue(self.check("1.4.0")["ok"])
+        import sans_lib as S
+
+        self.assertFalse(S.compat_tags("1.4.0")["compat_required"])
+        self.assertTrue(S.compat_tags("1.5.0")["compat_required"])
+        self.assertTrue(S.compat_tags("2.0.0")["compat_required"])
 
 
 @unittest.skipUnless(os.environ.get("TRAJECT_SANS_SOURCE_DIR"), "TRAJECT_SANS_SOURCE_DIR 없음(비공개 입력 필요)")

@@ -9,6 +9,10 @@
   3. 별도 프로세스로 재현 빌드를 실행하고(작업 공간 쓰기 금지), 결과가 mono/fonts와 같은지 확인합니다
      (바이트 일치, 또는 head 생성/수정 시각과 checkSumAdjustment만 다름).
   4. mono/를 검증하고 Mono 파일만 TrajectMono-v<버전>.zip으로 묶습니다(Sans 0건 확인).
+
+태그와 릴리스 정책
+  Mono는 mono-vX.Y.Z 태그만 사용하고 v* 태그를 붙이지 않습니다(jsDelivr @latest와 releases/latest는 Traject(Sans) 전용).
+  GitHub 릴리스는 항상 --latest=false로 만들고, 0.x는 --prerelease로 만듭니다.
 """
 from __future__ import annotations
 
@@ -58,6 +62,23 @@ def main(argv=None):
     C.dump_json(out / "mono-release.json", report)
     p = report["package"]
     print(f"Traject Mono {version}: {p['file']} {p['bytes']:,}바이트, 파일 {p['files']}개, Sans 항목 0건")
+    print(local_release_steps(version, out / "dist"))
+
+
+def local_release_steps(version: str, dist: Path) -> str:
+    """로컬 빌드 배포 모드의 다음 단계 안내(실행하지 않고 출력만 한다). v* 태그는 붙이지 않는다."""
+    tag = f"{M.TAG_PREFIX}{version}"
+    pre = " --prerelease" if version.startswith("0.") else ""
+    files = " ".join(f"{dist}/{n}" for n in [f"TrajectMono-v{version}.zip", "TrajectMonoPilot-Regular.ttf",
+                                             "TrajectMonoPilot-Bold.ttf", "SHA256SUMS.txt"])
+    return "\n".join([
+        "", "다음 단계(로컬 빌드 배포 모드, 직접 확인 후 실행, v* 태그는 붙이지 않음):",
+        f"  git tag -a {tag} -m 'Traject Mono {version}' <커밋>",
+        f"  git push origin {tag}",
+        f"  python scripts/common/changelog.py mono/CHANGELOG.md {version} > <노트 파일>",
+        f"  gh release create {tag} --verify-tag --title 'Traject Mono v{version}' --notes-file <노트 파일> --latest=false{pre} \\",
+        f"    {files}",
+    ])
 
 
 if __name__ == "__main__":

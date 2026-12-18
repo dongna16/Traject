@@ -1,6 +1,6 @@
 # Traject Mono 변경 기록
 
-Traject Mono(코드 편집기와 터미널용 고정폭 서체)의 버전별 변경 사항입니다. 버전은 `major.minor.patch` 형식이며 `mono/package.json`, `mono/manifest.json`, 폰트 내부 버전(`Version 0.100` 등), Git 태그(`mono-v*`)와 함께 갱신합니다. `0.x`는 파일럿 단계이며 GitHub에서는 프리릴리스로 발행합니다.
+Traject Mono(코드 편집기와 터미널용 고정폭 서체)의 버전별 변경 사항입니다. 버전은 `major.minor.patch` 형식이며 `mono/package.json`, `mono/manifest.json`, 폰트 내부 버전(`Version 0.100` 등), Git 태그(`mono-v*`)와 함께 갱신합니다. `0.x`는 파일럿 단계이며 GitHub에서는 프리릴리스로 발행합니다. 최신 릴리스 지정과 jsDelivr `@latest`는 Traject(Sans)에 남겨 두기 위해 `v*` 태그는 붙이지 않습니다.
 
 Traject(Sans)의 변경 사항은 저장소 루트의 [`CHANGELOG.md`](../CHANGELOG.md)에 별도로 기록합니다.
 

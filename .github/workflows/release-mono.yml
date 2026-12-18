@@ -1,7 +1,12 @@
 # Traject Mono 전용 릴리스. mono-v* 태그만 처리하며 Mono 파일만 묶어 발행합니다.
-# - 재현 빌드 입력(비공개 작업 공간의 파일럿 파이프라인과 입력 파일)이 확보되지 않으면 발행을 차단합니다(fail-closed).
-#   입력은 저장소 비밀 TRAJECT_MONO_INPUT_URL(tar.gz, 작업 공간 루트 기준 상대 경로 유지)과 TRAJECT_MONO_INPUT_SHA256으로 받으며,
-#   scripts/mono/build-inputs.json의 SHA-256과 도구 버전이 모두 일치해야 합니다.
+# - v* 태그에는 반응하지 않으며, Mono에는 v* 태그를 붙이지 않습니다.
+# - 자동 발행은 명시적 opt-in입니다. 저장소 변수 TRAJECT_MONO_AUTO_RELEASE가 정확히 'true'일 때만 발행 단계를 실행합니다.
+#   - 비활성(기본, 로컬 빌드 배포 모드): 태그 형식과 버전 정합성, Mono 정적 메타데이터, 저장소 경계만 검증하고 통과합니다.
+#     발행은 로컬에서 하므로 이 워크플로는 릴리스를 만들지 않고, 입력 비밀이 없어도 실패로 남지 않습니다.
+#   - 활성: 발행 단계에서 재현 빌드 입력(저장소 비밀 TRAJECT_MONO_INPUT_URL(tar.gz, 작업 공간 루트 기준 상대 경로 유지),
+#     TRAJECT_MONO_INPUT_SHA256)을 확인하고, scripts/mono/build-inputs.json의 SHA-256과 도구 버전이 모두 일치해야 합니다.
+#     하나라도 없거나 다르거나 재현 빌드와 검증이 실패하면 발행을 차단합니다(fail-closed).
+# - 수동 실행은 mode=verify-only(기본) 또는 publish를 받으며, publish도 opt-in이 활성일 때만 허용합니다.
 # - 최신 릴리스(releases/latest)는 Traject(Sans)에 남겨 두기 위해 항상 --latest=false로 발행하고,
 #   0.x 파일럿은 프리릴리스로 발행합니다.
 # - TrajectVariable*, Traject-*.ttf, WOFF2, CSS 등 Sans 파일은 어떤 단계에서도 아카이브에 넣지 않습니다.
@@ -16,17 +21,30 @@ on:
       tag:
         description: "이미 푸시된 Mono 태그(mono-vX.Y.Z)"
         required: true
+      mode:
+        description: "verify-only(비발행 검증) 또는 publish(opt-in 활성 시에만 발행)"
+        type: choice
+        options:
+          - verify-only
+          - publish
+        default: verify-only
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-mono
   cancel-in-progress: false
 
 jobs:
-  release:
+  verify:
+    name: Verify (non-publish)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.gate.outputs.publish }}
+      version: ${{ steps.gate.outputs.version }}
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
     steps:
@@ -47,11 +65,62 @@ jobs:
         with:
           python-version: "3.14"
 
-      - name: Install pinned build toolchain
-        run: python -m pip install "fonttools==4.69.1" "skia-pathops==0.9.2" "numpy==2.5.5" "uharfbuzz==0.57.0" "brotli==1.2.1" "pyyaml>=6"
+      - name: Install verification tools
+        run: python -m pip install "fonttools==4.69.1" "brotli==1.2.1" "pyyaml>=6"
 
       - name: Repository boundary checks
         run: python scripts/check_monorepo.py
+
+      - name: Mono static metadata
+        run: python scripts/mono/verify.py --version "${TAG#mono-v}"
+
+      - name: Release gate (opt-in and version consistency)
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+          MODE: ${{ github.event.inputs.mode || '' }}
+          AUTO_RELEASE: ${{ vars.TRAJECT_MONO_AUTO_RELEASE }}
+        run: |
+          set -euo pipefail
+          python scripts/common/release_gate.py --typeface mono --tag "$TAG" --event "$EVENT" \
+            --mode "$MODE" --auto-release "$AUTO_RELEASE" \
+            --github-output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Publish (opt-in, fail-closed)
+    needs: verify
+    if: needs.verify.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - name: Confirm opt-in
+        env:
+          AUTO_RELEASE: ${{ vars.TRAJECT_MONO_AUTO_RELEASE }}
+        run: |
+          set -euo pipefail
+          if [ "${AUTO_RELEASE:-}" != "true" ]; then
+            echo "::error::자동 발행 opt-in(TRAJECT_MONO_AUTO_RELEASE)이 'true'가 아니어서 발행을 차단합니다."
+            exit 1
+          fi
+          if ! printf '%s' "$TAG" | grep -Eq '^mono-v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::mono-vX.Y.Z 형식의 태그가 아닙니다: $TAG"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install pinned build toolchain
+        run: python -m pip install "fonttools==4.69.1" "skia-pathops==0.9.2" "numpy==2.5.5" "uharfbuzz==0.57.0" "brotli==1.2.1" "pyyaml>=6"
 
       - name: Fetch Mono build input (fail-closed)
         env:

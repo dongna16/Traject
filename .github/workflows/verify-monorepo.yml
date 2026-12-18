@@ -1,5 +1,7 @@
 # 푸시와 PR마다 두 서체의 경계를 점검합니다. 비공개 빌드 입력이 없는 GitHub 러너에서도 통과하는 검증만 수행하며,
-# 재현 빌드와 발행은 release-sans.yml, release-mono.yml이 각각 맡습니다.
+# 재현 빌드와 발행은 release-sans.yml, release-mono.yml이 각각 맡으며, 두 워크플로의 자동 발행은 저장소 변수
+# TRAJECT_SANS_AUTO_RELEASE, TRAJECT_MONO_AUTO_RELEASE가 'true'일 때만 실행됩니다(기본은 로컬 빌드 배포 모드).
+# 태그 푸시에서는 실행하지 않으므로 v* 호환 태그와 sans-v*, mono-v* 태그 푸시로 이 워크플로가 중복 실행되지 않습니다.
 name: Verify monorepo boundaries
 
 on:
@@ -37,5 +39,5 @@ jobs:
             python scripts/check_monorepo.py
           fi
 
-      - name: Regression tests (fail-closed and mirror-deletion rehearsal)
+      - name: Regression tests (fail-closed, opt-in gate and mirror-deletion rehearsal)
         run: python -m unittest discover -s tests -v
