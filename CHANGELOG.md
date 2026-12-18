@@ -1,10 +1,10 @@
 # Traject 변경 기록
 
-Traject(한글과 라틴 가변 산세리프)의 버전별 변경 사항입니다. 버전은 `major.minor.patch` 형식이며 루트 `package.json`, 폰트 내부 버전(`Version 1.400` 등), Git 태그와 함께 갱신합니다. 자세한 설명과 내려받기 파일은 [GitHub Releases](https://github.com/dongna16/Traject/releases)에서 확인할 수 있습니다.
+Traject(한글과 라틴 가변 산세리프)의 버전별 변경 사항입니다. 버전은 `major.minor.patch` 형식이며 루트 `package.json`, 폰트 내부 버전(`Version 1.400` 등), Git 태그를 함께 갱신합니다. 자세한 설명과 내려받기 파일은 [GitHub Releases](https://github.com/dongna16/Traject/releases)에서 확인할 수 있습니다.
 
 Traject Mono의 변경 사항은 [`mono/CHANGELOG.md`](./mono/CHANGELOG.md)에 별도로 기록합니다.
 
-태그 규칙: `v1.1.0`부터 `v1.4.0`까지는 `v*` 태그로 발행했으며, 기존 태그와 jsDelivr CDN 경로(`@v1.4.0` 등), 최신 릴리스 링크는 그대로 유지합니다. `1.5.0`부터는 `sans-vX.Y.Z` 태그로 발행하고, 같은 커밋에 `vX.Y.Z` 호환 태그를 함께 붙입니다. jsDelivr의 `@latest`와 버전 범위 지정(`@1` 등)은 `v*` 태그만 인식하므로, 호환 태그가 있어야 CDN이 `v1.4.0`에 머무르지 않고 새 버전을 제공합니다. Traject Mono는 `mono-v*` 태그만 사용하며 `v*` 태그를 붙이지 않습니다.
+태그 규칙: `v1.1.0`부터 `v1.4.0`까지는 `v*` 태그로 발행했으며, 기존 태그, jsDelivr CDN 경로(`@v1.4.0` 등), 최신 릴리스 링크는 그대로 유지합니다. `1.5.0`부터는 `sans-vX.Y.Z` 태그로 발행하고, 같은 커밋에 `vX.Y.Z` 호환 태그를 함께 붙입니다. jsDelivr의 `@latest`와 버전 범위 지정(`@1` 등)은 `v*` 태그만 인식하므로, 호환 태그가 있어야 CDN이 `v1.4.0`에 머무르지 않고 새 버전을 제공합니다. Traject Mono는 `mono-v*` 태그만 사용하며 `v*` 태그를 붙이지 않습니다.
 
 ## [1.4.0] - 2026-12-18
 
@@ -36,7 +36,7 @@ Traject Mono의 변경 사항은 [`mono/CHANGELOG.md`](./mono/CHANGELOG.md)에 �
 ## [1.1.0] - 2026-12-17
 
 - 첫 공개 릴리스입니다. Asta Sans 한글과 Inter 4.1 라틴을 기반으로 SIL Open Font License 1.1에 따라 재설계했습니다.
-- 단일 가변 폰트(굵기 300~800)와 정적 6굵기 TTF, 웹폰트 4종(`Lite`, 전체 가변, 다이나믹 서브셋 59조각, 정적 6굵기 WOFF2), 제로 CLS 폴백 CSS를 제공합니다.
+- 단일 가변 폰트(굵기 300~800), 정적 6굵기 TTF, 웹폰트 4종(`Lite`, 전체 가변, 다이나믹 서브셋 59조각, 정적 6굵기 WOFF2), 제로 CLS 폴백 CSS를 제공합니다.
 
 [1.4.0]: https://github.com/dongna16/Traject/releases/tag/v1.4.0
 [1.3.0]: https://github.com/dongna16/Traject/releases/tag/v1.3.0
