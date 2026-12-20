@@ -44,6 +44,9 @@ def main(argv=None):
     if manifest["version"] != version:
         raise C.FailClosed(f"태그 버전 {version}과 mono/manifest.json 버전 {manifest['version']}이 다릅니다")
     src = M.require_inputs(a.source_dir or None)
+    pinned = C.load_json(M.BUILD_INPUTS)["version"]
+    if pinned != version:
+        raise C.FailClosed(f"재현 빌드 입력은 {pinned}용이라 {version}을 다시 만들 수 없습니다")
     report = {"typeface": "Traject Mono", "version": version, "inputs": "ok"}
     build_dir = out / "work/rebuild"
     r = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve().parent / "build.py"),

@@ -1,13 +1,13 @@
 {
   "name": "Traject Mono Pilot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "pilot",
-  "tag": "mono-v0.1.0",
+  "tag": "mono-v0.2.0",
   "license": "OFL-1.1",
   "expected": {
     "family": "Traject Mono Pilot",
-    "version_string": "Version 0.100",
-    "font_version": "0.100",
+    "version_string": "Version 0.200",
+    "font_version": "0.200",
     "isFixedPitch": 1,
     "unitsPerEm": 1000,
     "advanceWidths": [
@@ -32,12 +32,12 @@
   },
   "files": {
     "fonts/TrajectMonoPilot-Regular.ttf": {
-      "bytes": 2510960,
-      "sha256": "ca23cf35d786c1395a367e46580ddbca42aadd2e006d5df06d07247bd0d79c25"
+      "bytes": 2659344,
+      "sha256": "fc22d7982f54be97d42fe476e4b8ee948d7e21d69a355947afc04b5c906db4fd"
     },
     "fonts/TrajectMonoPilot-Bold.ttf": {
-      "bytes": 2509336,
-      "sha256": "9df78b5e74379356ecd6741ee878cdc6f60207739636f77e383778c9eb8d9ce3"
+      "bytes": 2657664,
+      "sha256": "393a4c1254a8e2164a71b83a9a276a89fc4ae68f630cfc28171912454619261a"
     },
     "LICENSE": {
       "bytes": 4644,
