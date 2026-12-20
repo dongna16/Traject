@@ -37,7 +37,8 @@ jobs:
       - name: Universal profile (variable, Regular, Bold)
         run: |
           set +e
-          fontbakery check-universal fonts/TrajectVariable.ttf fonts/static/Traject-Regular.ttf fonts/static/Traject-Bold.ttf \
+          fontbakery check-universal -J 1 -x ttx_roundtrip \
+            fonts/TrajectVariable.ttf fonts/static/Traject-Regular.ttf fonts/static/Traject-Bold.ttf \
             --html fontbakery-report.html --ghmarkdown fontbakery-report.md -q
           echo "FontBakery exit code: $?"
           {
@@ -49,6 +50,16 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit 0
 
+      - name: ttx_roundtrip (one font at a time)
+        if: always()
+        run: |
+          set +e
+          for f in fonts/TrajectVariable.ttf fonts/static/Traject-Regular.ttf fonts/static/Traject-Bold.ttf; do
+            fontbakery check-universal -J 1 -c ttx_roundtrip "$f" --ghmarkdown "roundtrip-$(basename "$f" .ttf).md" -q
+            echo "- ttx_roundtrip $(basename "$f"): exit $?" >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit 0
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -56,3 +67,4 @@ jobs:
           path: |
             fontbakery-report.html
             fontbakery-report.md
+            roundtrip-*.md

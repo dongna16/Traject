@@ -15,7 +15,7 @@ This repository hosts Traject and its monospaced companion, Traject Mono.
 
 | Typeface | Version | Use | Download |
 |---|---|---|---|
-| Traject | `v1.6.0` | Body text, UI, and brand graphics (variable Hangul and Latin sans-serif, weights 300–800) | [Latest release](https://github.com/dongna16/Traject/releases/latest), [jsDelivr CDN](https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.6.0/web/traject-lite.css) |
+| Traject | `v1.7.0` | Body text, UI, and brand graphics (variable Hangul and Latin sans-serif, weights 300–800) | [Latest release](https://github.com/dongna16/Traject/releases/latest), [jsDelivr CDN](https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.7.0/web/traject-lite.css) |
 | Traject Mono (Pilot) | `mono-v0.2.0` (pilot) | Code editors and terminals (monospaced, one Hangul syllable spans two Latin cells, Regular and Bold) | [Pilot pre-release](https://github.com/dongna16/Traject/releases/tag/mono-v0.2.0), repository [`mono/fonts/`](./mono/fonts/) |
 
 This document covers Traject. See [`mono/README.md`](./mono/README.md) (in Korean) for Traject Mono's files, installation, editor settings, and license.
@@ -53,11 +53,11 @@ For the complete OpenType feature reference and typesetting guidelines, see [Fea
 
 Traject provides four web font bundles (a single-file `Lite` variable font, a full variable WOFF2, a `unicode-range` dynamic subset, and six static WOFF2 weights), accompanied by a metric-matched fallback stylesheet that minimizes Cumulative Layout Shift (CLS).
 
-**`Lite` is recommended** for most websites and web applications. Packing the 2,350 common Hangul syllables, 53 compatibility jamo, 473 Latin characters, and 464 essential Korean, keyboard, and UI symbols (including shortcut keys `⌘`, `⌥`, `⇧`, `⌃`, `⎋`, `⌫`, `⏎`), 3,340 characters in total, into a single 707KB file ensures Hangul contextual alignment (`calt`) and kerning work seamlessly without chunk boundaries. Load it directly via the `jsDelivr` CDN:
+**`Lite` is recommended** for most websites and web applications. Packing the 2,350 common Hangul syllables, 53 compatibility jamo, 473 Latin characters, and 464 essential Korean, keyboard, and UI symbols (including shortcut keys `⌘`, `⌥`, `⇧`, `⌃`, `⎋`, `⌫`, `⏎`), 3,340 characters in total, into a single 705KB file ensures Hangul contextual alignment (`calt`) and kerning work seamlessly without chunk boundaries. Load it directly via the `jsDelivr` CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.6.0/web/traject-lite.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.6.0/web/traject-fallback.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.7.0/web/traject-lite.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.7.0/web/traject-fallback.css">
 ```
 
 ```css
@@ -69,9 +69,9 @@ body {
 
 | Bundle | Path | Size | Highlights |
 |---|---|---|---|
-| **`Lite` (recommended)** | `web/TrajectVariable-Lite.woff2` | 707KB | 2,350 common Hangul syllables, jamo, Latin, and core symbols (3,340 chars) in one variable file, full `calt` support |
+| **`Lite` (recommended)** | `web/TrajectVariable-Lite.woff2` | 705KB | 2,350 common Hangul syllables, jamo, Latin, and core symbols (3,340 chars) in one variable file, full `calt` support |
 | Full variable | `web/TrajectVariable.woff2` | 2.35MB | All 13,971 characters including complete 11,172 Hangul syllables, full `calt` support |
-| Dynamic subset | `web/dynamic-subset/TrajectVariable.subset.*.woff2` (59 chunks) | 13–215KB per chunk | On-demand loading of only the character chunks used on the page (13,971 chars, 3.95MB total) |
+| Dynamic subset | `web/dynamic-subset/TrajectVariable.subset.*.woff2` (59 chunks) | 12–214KB per chunk | On-demand loading of only the character chunks used on the page (13,971 chars, 3.93MB total) |
 | Six static weights | `web/static/Traject-*.woff2` | 530–560KB per weight | Ideal for single-weight pages or environments without variable font support |
 
 Bundle selection criteria, `package.json` integration, Next.js (`next/font/local`) setup, JDS migration, and desktop installation are covered in [Usage](./docs/usage.md) (in Korean).

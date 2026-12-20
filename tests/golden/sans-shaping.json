@@ -3,10 +3,10 @@
   "variable": {
    "file": "fonts/TrajectVariable.ttf",
    "fingerprint": {
-    "glyf": "76c96a3898458978",
-    "gvar": "b02de34ffe8060dc",
+    "glyf": "952d1788ca288c6d",
+    "gvar": "437828ea25fc1839",
     "cmap": "8e93fbe3a008e15d",
-    "hmtx": "8f91963ca9201663",
+    "hmtx": "814242ae7914aa44",
     "GSUB": "d0477711a70dde0f",
     "GPOS": "5ab7894e3a6a7de0"
    },
@@ -317,10 +317,10 @@
   "lite": {
    "file": "web/TrajectVariable-Lite.woff2",
    "fingerprint": {
-    "glyf": "c3f272b7a415fbc1",
-    "gvar": "55b78c635d770369",
+    "glyf": "2365b026372ee745",
+    "gvar": "826fd94269980764",
     "cmap": "6557fb96b117a4fd",
-    "hmtx": "206cc9822b8fb15e",
+    "hmtx": "35346683157406a3",
     "GSUB": "c0311afaa79be9c3",
     "GPOS": "d57f8f509927bc61"
    },
@@ -406,9 +406,9 @@
   "static-regular": {
    "file": "fonts/static/Traject-Regular.ttf",
    "fingerprint": {
-    "glyf": "1a55fc1516ee530f",
+    "glyf": "44c203cc1e6e21b5",
     "cmap": "8e93fbe3a008e15d",
-    "hmtx": "8f91963ca9201663",
+    "hmtx": "814242ae7914aa44",
     "GSUB": "d0477711a70dde0f",
     "GPOS": "5d55ef60659a8943"
    },
@@ -494,9 +494,9 @@
   "static-bold": {
    "file": "fonts/static/Traject-Bold.ttf",
    "fingerprint": {
-    "glyf": "7581be614b37965d",
+    "glyf": "9c51b8d168313b3e",
     "cmap": "8e93fbe3a008e15d",
-    "hmtx": "edd4ffa53f2c25e9",
+    "hmtx": "768f2c8cd0cd6903",
     "GSUB": "d0477711a70dde0f",
     "GPOS": "bf36cf6bfc8724eb"
    },
