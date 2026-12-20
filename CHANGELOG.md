@@ -6,6 +6,14 @@ Traject Mono의 변경 사항은 [`mono/CHANGELOG.md`](./mono/CHANGELOG.md)에 �
 
 태그 규칙: `v1.1.0`부터 `v1.4.0`까지는 `v*` 태그로 발행했으며, 기존 태그, jsDelivr CDN 경로(`@v1.4.0` 등), 최신 릴리스 링크는 그대로 유지합니다. `1.5.0`부터는 `sans-vX.Y.Z` 태그로 발행하고, 같은 커밋에 `vX.Y.Z` 호환 태그를 함께 붙입니다. jsDelivr의 `@latest`와 버전 범위 지정(`@1` 등)은 `v*` 태그만 인식하므로, 호환 태그가 있어야 CDN이 `v1.4.0`에 머무르지 않고 새 버전을 제공합니다. Traject Mono는 `mono-v*` 태그만 사용하며 `v*` 태그를 붙이지 않습니다.
 
+## [1.6.0] - 2026-12-20
+
+- 밑줄 위치를 -154에서 -300으로, 두께를 102에서 139(UPM 2048 기준)로 조정해 한글 받침이나 밑줄 문자(`_`)와 겹치지 않게 했습니다. 취소선 두께도 139로 맞췄습니다.
+- 세로 막대 `|`와 이중 세로 막대 `‖`의 높이를 906‰em으로 줄여 여러 줄에 걸쳐 조판할 때 위아래 줄의 막대가 맞닿지 않습니다.
+- 한글 문맥의 별표(`*`), 할 일 목록과 줄 첫머리 목록 기호의 높이를 정렬하는 문맥 정렬(`calt`)을 추가했습니다. 한글 문맥의 별표는 기본 별표보다 폭이 넓습니다.
+- 받침이 있는 `ㄱ`, `ㅋ` 238자, 받침이 없는 `가`, `갸`, `기`, `개`, `걔` 5자, `해`와 `햬` 2자의 비례를 다듬었습니다.
+- 글리프별 전진폭, 커닝, 줄 높이, 파일 이름은 1.5와 동일합니다.
+
 ## [1.5.0] - 2026-12-18
 
 - 가변 폰트의 데스크톱 표시 이름을 `Traject Variable`로 분리했습니다. 정적 6굵기(`Traject`)와 한 시스템에 함께 설치해도 서체 목록에서 이름이 겹치지 않습니다. 웹 스타일시트의 `font-family: 'Traject'`는 그대로 사용합니다.
@@ -46,6 +54,7 @@ Traject Mono의 변경 사항은 [`mono/CHANGELOG.md`](./mono/CHANGELOG.md)에 �
 - 첫 공개 릴리스입니다. Asta Sans 한글과 Inter 4.1 라틴을 기반으로 SIL Open Font License 1.1에 따라 재설계했습니다.
 - 단일 가변 폰트(굵기 300~800), 정적 6굵기 TTF, 웹폰트 4종(`Lite`, 전체 가변, 다이나믹 서브셋 59조각, 정적 6굵기 WOFF2), 제로 CLS 폴백 CSS를 제공합니다.
 
+[1.6.0]: https://github.com/dongna16/Traject/releases/tag/sans-v1.6.0
 [1.5.0]: https://github.com/dongna16/Traject/releases/tag/sans-v1.5.0
 [1.4.0]: https://github.com/dongna16/Traject/releases/tag/v1.4.0
 [1.3.0]: https://github.com/dongna16/Traject/releases/tag/v1.3.0
