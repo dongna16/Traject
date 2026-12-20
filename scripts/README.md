@@ -64,6 +64,8 @@
 
 ## Traject Mono 릴리스 순서
 
+`build-inputs.json`의 재현 빌드는 현재 `0.1.0`만 만듭니다. `0.2.0`은 비공개 작업 공간에서 단계별로 만든 TTF를 그대로 게시했으므로 `release.py`는 버전 불일치로 차단됩니다. 이 판은 2번 대신 `python scripts/mono/verify.py --version 0.2.0`과 `python scripts/mono/package.py --version 0.2.0 --out-dir <출력>`으로 검증하고 패키징하며, 자동 발행은 사용하지 않습니다.
+
 1. 비공개 작업 공간에서 새 버전을 빌드하고 `mono/fonts/`, `mono/manifest.json`, `mono/package.json`, `mono/CHANGELOG.md`, `scripts/mono/build-inputs.json`을 함께 갱신합니다.
 2. `python scripts/mono/release.py --version X.Y.Z --source-dir <작업 공간 루트> --out-dir /tmp/mono-release`로 재현 빌드와 패키징을 확인합니다.
 3. `mono-vX.Y.Z` 주석 태그를 푸시합니다(`v*` 태그는 붙이지 않습니다).

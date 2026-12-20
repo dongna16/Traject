@@ -36,6 +36,10 @@ def run(*args, env=None):
     return subprocess.run([PY, *map(str, args)], cwd=REPO, capture_output=True, text=True, env=env or CLEAN_ENV)
 
 
+MONO_V = C.load_json(REPO / "mono/manifest.json")["version"]
+MONO_TAG = f"mono-v{MONO_V}"
+
+
 class Versioning(unittest.TestCase):
     def test_font_version_mapping(self):
         self.assertEqual(C.font_version("1.4.0"), "1.400")
@@ -96,12 +100,12 @@ class FailClosed(unittest.TestCase):
 
     def test_mono_release_without_input(self):
         with tempfile.TemporaryDirectory() as out:
-            self.assertBlocked(run("scripts/mono/release.py", "--tag", "mono-v0.1.0", "--out-dir", out))
+            self.assertBlocked(run("scripts/mono/release.py", "--tag", MONO_TAG, "--out-dir", out))
             self.assertFalse((Path(out) / "dist").exists())
 
     def test_mono_release_rejects_version_mismatch(self):
         with tempfile.TemporaryDirectory() as out:
-            r = run("scripts/mono/release.py", "--tag", "mono-v0.2.0", "--out-dir", out)
+            r = run("scripts/mono/release.py", "--tag", "mono-v9.9.9", "--out-dir", out)
             self.assertBlocked(r)
             self.assertBlocked(run("scripts/mono/release.py", "--tag", "sans-v1.4.0", "--out-dir", out))
 
@@ -134,18 +138,18 @@ class Isolation(unittest.TestCase):
 
     def test_mono_archive_has_no_sans(self):
         with tempfile.TemporaryDirectory() as out:
-            r = run("scripts/mono/package.py", "--version", "0.1.0", "--out-dir", out)
+            r = run("scripts/mono/package.py", "--version", MONO_V, "--out-dir", out)
             self.assertEqual(r.returncode, 0, r.stderr)
-            names = zipfile.ZipFile(Path(out) / "TrajectMono-v0.1.0.zip").namelist()
+            names = zipfile.ZipFile(Path(out) / f"TrajectMono-v{MONO_V}.zip").namelist()
             self.assertEqual(sorted(n for n in names if not n.endswith("/")), [
-                "TrajectMono-v0.1.0/CHANGELOG.md", "TrajectMono-v0.1.0/LICENSE", "TrajectMono-v0.1.0/README.md",
-                "TrajectMono-v0.1.0/fonts/TrajectMonoPilot-Bold.ttf", "TrajectMono-v0.1.0/fonts/TrajectMonoPilot-Regular.ttf"])
+                f"TrajectMono-v{MONO_V}/CHANGELOG.md", f"TrajectMono-v{MONO_V}/LICENSE", f"TrajectMono-v{MONO_V}/README.md",
+                f"TrajectMono-v{MONO_V}/fonts/TrajectMonoPilot-Bold.ttf", f"TrajectMono-v{MONO_V}/fonts/TrajectMonoPilot-Regular.ttf"])
             self.assertFalse(C.forbidden_members(names, C.SANS_FORBIDDEN_IN_MONO))
 
     def test_package_refuses_wrong_version(self):
         with tempfile.TemporaryDirectory() as out:
             self.assertEqual(run("scripts/sans/package.py", "--version", "1.6.0", "--out-dir", out).returncode, 1)
-            self.assertEqual(run("scripts/mono/package.py", "--version", "0.2.0", "--out-dir", out).returncode, 1)
+            self.assertEqual(run("scripts/mono/package.py", "--version", "9.9.9", "--out-dir", out).returncode, 1)
             self.assertFalse(list(Path(out).glob("*.zip")))
 
 
@@ -201,13 +205,13 @@ class ReleaseGate(unittest.TestCase):
         self.assertIn("::notice", r.stdout)
 
     def test_mono_push_default_is_non_publish_green(self):
-        r, o, s = self.gate("--typeface", "mono", "--tag", "mono-v0.1.0", "--event", "push")
+        r, o, s = self.gate("--typeface", "mono", "--tag", MONO_TAG, "--event", "push")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(o, {"publish": "false", "version": "0.1.0"})
+        self.assertEqual(o, {"publish": "false", "version": MONO_V})
         self.assertIn("로컬 빌드 배포 모드", s)
 
     def test_opt_in_enables_publish(self):
-        for tf, tag in (("sans", "sans-v1.5.0"), ("mono", "mono-v0.1.0")):
+        for tf, tag in (("sans", "sans-v1.5.0"), ("mono", MONO_TAG)):
             r, o, _ = self.gate("--typeface", tf, "--tag", tag, "--event", "push", "--auto-release", "true")
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(o["publish"], "true")
@@ -216,7 +220,7 @@ class ReleaseGate(unittest.TestCase):
             self.assertEqual((r.returncode, o["publish"]), (0, "true"))
 
     def test_dispatch_publish_without_opt_in_blocked(self):
-        for tf, tag in (("sans", "sans-v1.5.0"), ("mono", "mono-v0.1.0")):
+        for tf, tag in (("sans", "sans-v1.5.0"), ("mono", MONO_TAG)):
             r, o, s = self.gate("--typeface", tf, "--tag", tag, "--event", "workflow_dispatch", "--mode", "publish")
             self.assertEqual(r.returncode, 1)
             self.assertIn("[fail-closed]", r.stderr)
@@ -228,7 +232,7 @@ class ReleaseGate(unittest.TestCase):
 
     def test_version_consistency_blocks(self):
         bad = [("sans", "sans-v1.6.0"), ("sans", "v1.4.0"), ("sans", "v1.5.0"), ("sans", "mono-v0.1.0"),
-               ("mono", "mono-v0.2.0"), ("mono", "v0.1.0"), ("mono", "sans-v1.4.0"), ("sans", "sans-v1.4")]
+               ("mono", "mono-v9.9.9"), ("mono", "v0.1.0"), ("mono", "sans-v1.4.0"), ("sans", "sans-v1.4")]
         for tf, tag in bad:
             r, o, _ = self.gate("--typeface", tf, "--tag", tag, "--event", "push", "--auto-release", "true")
             self.assertEqual(r.returncode, 1, (tf, tag))
@@ -284,7 +288,7 @@ class Workflows(unittest.TestCase):
             self.assertIn(f"vars.{var}", str(next(s for s in v["steps"] if s.get("id") == "gate")["env"]))
 
     def test_verify_gate_step_default_green(self):
-        for n, tag in (("release-sans.yml", "sans-v1.5.0"), ("release-mono.yml", "mono-v0.1.0")):
+        for n, tag in (("release-sans.yml", "sans-v1.5.0"), ("release-mono.yml", MONO_TAG)):
             with tempfile.TemporaryDirectory() as tmp:
                 out, summ = Path(tmp) / "o", Path(tmp) / "s"
                 r = bash_step(n, "Release gate (opt-in and version consistency)", "verify",
@@ -295,7 +299,7 @@ class Workflows(unittest.TestCase):
                 self.assertIn("로컬 빌드 배포 모드", summ.read_text(encoding="utf-8"))
 
     def test_publish_confirm_and_input_fail_closed(self):
-        for n, tag in (("release-sans.yml", "sans-v1.5.0"), ("release-mono.yml", "mono-v0.1.0")):
+        for n, tag in (("release-sans.yml", "sans-v1.5.0"), ("release-mono.yml", MONO_TAG)):
             with tempfile.TemporaryDirectory() as tmp:
                 r = bash_step(n, "Confirm opt-in", "publish", {"TAG": tag, "AUTO_RELEASE": ""})
                 self.assertEqual(r.returncode, 1, r.stdout)
@@ -337,7 +341,9 @@ class MonoReleaseLinks(unittest.TestCase):
         self.assertTrue(K.mono_release_link_errors(bad, v))
         bad = dict(good, **{"mono/CHANGELOG.md": good["mono/CHANGELOG.md"].replace(f"[{v}]: ", "[x]: ")})
         self.assertTrue(K.mono_release_link_errors(bad, v))
-        self.assertTrue(K.mono_release_link_errors(good, "0.2.0"))
+        self.assertTrue(K.mono_release_link_errors(good, "9.9.9"))
+        self.assertTrue(K.mono_tag_ok(["mono-v0.1.0"], "0.2.0"))
+        self.assertFalse(K.mono_tag_ok(["mono-v0.1.0", "mono-v0.3.0"], "0.2.0"))
 
 
 class CompatTags(unittest.TestCase):
@@ -409,6 +415,7 @@ class SansReleaseIntegration(unittest.TestCase):
 
 
 @unittest.skipUnless(os.environ.get("TRAJECT_MONO_SOURCE_DIR"), "TRAJECT_MONO_SOURCE_DIR 없음(비공개 입력 필요)")
+@unittest.skipUnless(C.load_json(REPO / "scripts/mono/build-inputs.json")["version"] == MONO_V, "재현 빌드 입력이 현재 Mono 버전용이 아님")
 class MonoReleaseIntegration(unittest.TestCase):
     def test_release(self):
         with tempfile.TemporaryDirectory() as out:

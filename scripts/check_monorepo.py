@@ -302,8 +302,8 @@ def check_docs(ck: Checks, sans_version, mono_version):
     errs = mono_release_link_errors(docs, mono_version)
     ck.add(f"Mono 사전 릴리스 링크 정합성(mono-v{mono_version}, 한영 README 표, mono/README, mono/CHANGELOG)", not errs, errs)
     tags = [x for x in C.git("tag", "-l").splitlines() if x]
-    ck.add(f"링크된 Mono 태그 mono-v{mono_version}가 존재(로컬에 태그가 있을 때)",
-           not tags or f"mono-v{mono_version}" in tags, f"mono-v{mono_version} 태그 없음")
+    ck.add(f"링크된 Mono 태그 mono-v{mono_version}가 존재하거나 다음 발행 대상(기존 Mono 태그보다 높은 버전)",
+           not tags or mono_tag_ok(tags, mono_version), f"mono-v{mono_version} 태그 없음")
     ch = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
     sr = (REPO / "scripts/README.md").read_text(encoding="utf-8")
     mch = (REPO / "mono/CHANGELOG.md").read_text(encoding="utf-8")
@@ -318,11 +318,19 @@ def check_docs(ck: Checks, sans_version, mono_version):
            and "releases/latest" in en and sans_cdn in en)
 
 
+def mono_tag_ok(tags: list[str], version: str) -> bool:
+    """태그는 병합된 커밋에 붙이므로, 병합 전에는 기존 Mono 태그보다 높은 버전만 태그 없이 허용한다."""
+    released = [C.parse_version(t[len(M.TAG_PREFIX):]) for t in tags if re.fullmatch(r"mono-v\d+\.\d+\.\d+", t)]
+    return f"{M.TAG_PREFIX}{version}" in tags or all(C.parse_version(version) > v for v in released)
+
+
 def mono_release_link_errors(docs: dict, version: str) -> list[str]:
     """공개된 Mono 사전 릴리스 링크가 현재 Mono 버전 태그를 정확히 가리키는지 확인한다(문제 목록, 빈 목록이면 통과)."""
     url = f"https://github.com/dongna16/Traject/releases/tag/mono-v{version}"
     errs = []
     for name, text in docs.items():
+        if name == "mono/CHANGELOG.md":   # 이전 판의 참조 링크(버전과 태그가 일치하는 줄)는 유지한다
+            text = re.sub(r"(?m)^\[(\d+\.\d+\.\d+)\]: https://github\.com/dongna16/Traject/releases/tag/mono-v\1$", "", text)
         for found in re.findall(r"https?://github\.com/[^)\s]*/releases/tag/mono-v[^)\s]*", text):
             if found != url:
                 errs.append(f"{name}: 다른 Mono 릴리스 링크 {found}")

@@ -16,7 +16,7 @@ This repository hosts Traject and its monospaced companion, Traject Mono.
 | Typeface | Version | Use | Download |
 |---|---|---|---|
 | Traject | `v1.5.0` | Body text, UI, and brand graphics (variable Hangul and Latin sans-serif, weights 300–800) | [Latest release](https://github.com/dongna16/Traject/releases/latest), [jsDelivr CDN](https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.5.0/web/traject-lite.css) |
-| Traject Mono (Pilot) | `mono-v0.1.0` (pilot) | Code editors and terminals (monospaced, one Hangul syllable spans two Latin cells, Regular and Bold) | [Pilot pre-release](https://github.com/dongna16/Traject/releases/tag/mono-v0.1.0), repository [`mono/fonts/`](./mono/fonts/) |
+| Traject Mono (Pilot) | `mono-v0.2.0` (pilot) | Code editors and terminals (monospaced, one Hangul syllable spans two Latin cells, Regular and Bold) | [Pilot pre-release](https://github.com/dongna16/Traject/releases/tag/mono-v0.2.0), repository [`mono/fonts/`](./mono/fonts/) |
 
 This document covers Traject. See [`mono/README.md`](./mono/README.md) (in Korean) for Traject Mono's files, installation, editor settings, and license.
 
