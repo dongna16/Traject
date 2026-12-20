@@ -50,6 +50,14 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit 0
 
+      # ttx_roundtrip은 메모리 사용량이 커서 러너가 간헐적으로 중단하므로(종료 코드 143) 스왑을 늘립니다.
+      - name: Add swap for ttx_roundtrip
+        if: always()
+        run: |
+          sudo fallocate -l 8G /mnt/ttx.swap && sudo chmod 600 /mnt/ttx.swap \
+            && sudo mkswap /mnt/ttx.swap && sudo swapon /mnt/ttx.swap || echo "::warning::스왑을 추가하지 못했습니다"
+          free -h
+
       - name: ttx_roundtrip (one font at a time)
         if: always()
         run: |
@@ -57,7 +65,8 @@ jobs:
           # 가변 폰트의 ttx_roundtrip은 러너에서 중단되므로(종료 코드 143) 릴리스 전 로컬 검증으로 대신합니다.
           for f in fonts/static/Traject-Regular.ttf fonts/static/Traject-Bold.ttf; do
             fontbakery check-universal -J 1 -c ttx_roundtrip "$f" --ghmarkdown "roundtrip-$(basename "$f" .ttf).md" -q
-            echo "- ttx_roundtrip $(basename "$f"): exit $?" >> "$GITHUB_STEP_SUMMARY"
+            rc=$?
+            echo "- ttx_roundtrip $(basename "$f"): exit $rc" >> "$GITHUB_STEP_SUMMARY"
           done
           exit 0
 
