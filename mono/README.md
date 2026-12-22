@@ -81,6 +81,8 @@ iTerm2에서는 'Unicode version 9+ widths'는 켜고 'Ambiguous characters are 
 | Ghostty | `font-feature = ss11` |
 | CSS | `font-feature-settings: "ss11" 1;` |
 
+VS Code의 위 설정은 편집기에만 적용됩니다. 통합 터미널에서도 사용하려면 `"terminal.integrated.fontLigatures.enabled": true`, `"terminal.integrated.fontLigatures.featureSettings": "'ss11'"`, `"terminal.integrated.gpuAcceleration": "off"`를 함께 지정합니다(macOS의 VS Code 1.141.0에서 확인). GPU 가속을 끄면 터미널 출력이 느려질 수 있습니다.
+
 ## 웹에서 사용
 
 `web/` 폴더를 구조 그대로 서비스에 복사하고 CSS를 연결합니다. CSS는 같은 폴더의 `woff2/`를 상대 경로로 읽습니다.
@@ -108,7 +110,7 @@ iTerm2에서는 'Unicode version 9+ widths'는 켜고 'Ambiguous characters are 
 | 수직 지표 | ascender 1005, descender -295, lineGap 0 |
 | 힌팅 | 없음 |
 
-확인한 환경은 macOS의 Chrome, Windows Server 2022와 2025의 Chrome, Edge, GDI입니다. 그 밖의 앱과 운영체제는 아직 확인하지 않았습니다.
+확인한 환경은 macOS의 Chrome, VS Code, Terminal.app과 Windows Server 2022와 2025의 Chrome, Edge, GDI입니다. 그 밖의 앱과 운영체제는 아직 확인하지 않았습니다.
 
 ## 알려진 한계
 
