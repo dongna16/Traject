@@ -1,8 +1,17 @@
 # Traject Mono 변경 기록
 
-Traject Mono(코드 편집기와 터미널용 고정폭 서체)의 버전별 변경 사항입니다. 버전은 `major.minor.patch` 형식이며 `mono/package.json`, `mono/manifest.json`, 폰트 내부 버전(`Version 0.200` 등), Git 태그(`mono-v*`)를 함께 갱신합니다. `0.x`는 파일럿 단계이며 GitHub에서는 프리릴리스로 발행합니다. 최신 릴리스 지정과 jsDelivr `@latest`를 Traject(Sans)에 남겨 두기 위해 `v*` 태그는 붙이지 않습니다.
+Traject Mono(코드 편집기와 터미널용 고정폭 서체)의 버전별 변경 사항입니다. 버전은 `major.minor.patch` 형식이며 `mono/package.json`, `mono/manifest.json`, 폰트 내부 버전(`Version 0.200` 등), Git 태그(`mono-v*`)를 함께 갱신합니다. `0.x`는 파일럿 단계이며 GitHub에서는 프리릴리스로, `1.0.0`부터는 정식 릴리스로 발행합니다. 최신 릴리스 지정과 jsDelivr `@latest`를 Traject(Sans)에 남겨 두기 위해 `v*` 태그는 붙이지 않습니다.
 
-Traject(Sans)의 변경 사항은 저장소 루트의 [`CHANGELOG.md`](../CHANGELOG.md)에 별도로 기록합니다.
+Traject(Sans)의 변경 사항은 저장소 루트의 [`CHANGELOG.md`](https://github.com/dongna16/Traject/blob/main/CHANGELOG.md)에 별도로 기록합니다.
+
+## [1.0.0]
+
+- 첫 정식판입니다. `0.8.0`과 비교해 글자 모양, 폭, 문자 매핑, 기능, 세로 지표는 동일합니다.
+- 판 번호를 `Version 1.000`으로 올렸습니다.
+- 글꼴의 저작권 고지(`name` ID 0)를 644자에서 429자로 줄였습니다. 원천별 저작권자, 연도, 주소는 그대로이며 `LICENSE`의 고지는 바꾸지 않았습니다.
+- 웹폰트를 받기 전의 한글 대체 글꼴 보정(Apple SD Gothic Neo, 맑은 고딕)을 CSS에 추가했습니다.
+- `1.x` 동안 유지할 호환 약속을 README에 적었습니다.
+- `mono-v1.0.0` 태그의 정식 릴리스로 발행합니다(최신 릴리스 지정은 Traject에 유지).
 
 ## [0.8.0]
 
@@ -41,6 +50,7 @@ Traject(Sans)의 변경 사항은 저장소 루트의 [`CHANGELOG.md`](../CHANGE
 - 커닝과 칸 수를 바꾸는 합자는 넣지 않았고, 힌팅 없이(`gasp` 0x000F) 배포합니다.
 - `mono-v0.1.0` 태그의 사전 릴리스로 공개했습니다(최신 릴리스 지정은 Traject에 유지).
 
+[1.0.0]: https://github.com/dongna16/Traject/releases/tag/mono-v1.0.0
 [0.8.0]: https://github.com/dongna16/Traject/releases/tag/mono-v0.8.0
 [0.2.0]: https://github.com/dongna16/Traject/releases/tag/mono-v0.2.0
 [0.1.0]: https://github.com/dongna16/Traject/releases/tag/mono-v0.1.0

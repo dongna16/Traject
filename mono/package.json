@@ -1,8 +1,8 @@
 {
   "name": "traject-mono-font",
-  "version": "0.8.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Traject Mono: Hangul and Latin monospaced typeface for JECT (pre-release)",
+  "description": "Traject Mono: Hangul and Latin monospaced typeface for JECT",
   "license": "OFL-1.1",
   "author": "Kim Dongyoung",
   "homepage": "https://github.com/dongna16/Traject/tree/main/mono",

@@ -92,6 +92,80 @@
   line-gap-override: 0%;
 }
 
+/* 웹폰트를 받기 전의 한글 대체 글꼴. 한글 2칸 폭과 줄 높이를 Traject Mono에 맞춥니다. */
+
+@font-face {
+  font-family: 'Traject Mono Fallback Apple SD Gothic Neo';
+  font-style: normal;
+  font-weight: 100 449;
+  src: local('Apple SD Gothic Neo Regular'), local('AppleSDGothicNeo-Regular');
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
+  size-adjust: 127.17%;
+  ascent-override: 79.03%;
+  descent-override: 23.20%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Traject Mono Fallback Apple SD Gothic Neo';
+  font-style: normal;
+  font-weight: 450 599;
+  src: local('Apple SD Gothic Neo Medium'), local('AppleSDGothicNeo-Medium');
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
+  size-adjust: 127.17%;
+  ascent-override: 79.03%;
+  descent-override: 23.20%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Traject Mono Fallback Apple SD Gothic Neo';
+  font-style: normal;
+  font-weight: 600 900;
+  src: local('Apple SD Gothic Neo Bold'), local('AppleSDGothicNeo-Bold');
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
+  size-adjust: 127.17%;
+  ascent-override: 79.03%;
+  descent-override: 23.20%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Traject Mono Fallback Malgun Gothic';
+  font-style: normal;
+  font-weight: 100 449;
+  src: local('Malgun Gothic'), local('MalgunGothic');
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
+  size-adjust: 110.00%;
+  ascent-override: 91.36%;
+  descent-override: 26.82%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Traject Mono Fallback Malgun Gothic';
+  font-style: normal;
+  font-weight: 450 599;
+  src: local('Malgun Gothic'), local('MalgunGothic');
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
+  size-adjust: 110.00%;
+  ascent-override: 91.36%;
+  descent-override: 26.82%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Traject Mono Fallback Malgun Gothic';
+  font-style: normal;
+  font-weight: 600 900;
+  src: local('Malgun Gothic Bold'), local('MalgunGothicBold');
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
+  size-adjust: 110.00%;
+  ascent-override: 91.36%;
+  descent-override: 26.82%;
+  line-gap-override: 0%;
+}
+
 :root {
-  --traject-mono: 'Traject Mono', 'Traject Mono Fallback Menlo', 'Traject Mono Fallback Consolas', 'Traject Mono Fallback Courier', monospace;
+  --traject-mono: 'Traject Mono', 'Traject Mono Fallback Menlo', 'Traject Mono Fallback Consolas', 'Traject Mono Fallback Courier', 'Traject Mono Fallback Apple SD Gothic Neo', 'Traject Mono Fallback Malgun Gothic', monospace;
 }

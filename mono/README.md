@@ -1,15 +1,15 @@
-# Traject Mono 0.8.0
+# Traject Mono 1.0.0
 
 Traject Mono는 젝트(JECT)의 공식 서체 Traject와 함께 사용하는 고정폭 공식 서체입니다. 코드 편집기와 터미널에서 한글 1자가 영문 2자와 동일한 폭을 차지합니다.
 
-`0.8.0`은 정식판(1.0) 전에 실사용으로 확인하는 사전 릴리스입니다.
+`1.0.0`은 첫 정식판입니다. 글자 모양과 폭은 `0.8.0`과 동일합니다.
 
 | 항목 | 내용 |
 | --- | --- |
-| 상태 | 사전 릴리스([`mono-v0.8.0`](https://github.com/dongna16/Traject/releases/tag/mono-v0.8.0)) |
-| 다운로드 경로 | [GitHub Releases (`mono-v0.8.0`)](https://github.com/dongna16/Traject/releases/tag/mono-v0.8.0), 저장소 [`mono/fonts/`](./fonts/) 폴더 |
+| 상태 | 정식 릴리스([`mono-v1.0.0`](https://github.com/dongna16/Traject/releases/tag/mono-v1.0.0)) |
+| 다운로드 경로 | [GitHub Releases (`mono-v1.0.0`)](https://github.com/dongna16/Traject/releases/tag/mono-v1.0.0), 저장소 [`mono/fonts/`](./fonts/) 폴더 |
 | 패밀리 이름 | `Traject Mono` (`Regular` 400, `Medium` 500, `Bold` 700) |
-| 폰트 내부 버전 | `Version 0.800` |
+| 폰트 내부 버전 | `Version 1.000` |
 | 라이선스 | SIL Open Font License 1.1 ([`LICENSE`](./LICENSE)) |
 | 변경 기록 | [`CHANGELOG.md`](./CHANGELOG.md) |
 
@@ -71,7 +71,7 @@ iTerm2에서는 'Unicode version 9+ widths'는 켜고 'Ambiguous characters are 
 | 기능 | 내용 |
 | --- | --- |
 | `ss03` | 소문자 `l`을 이전 모양으로 표시합니다. |
-| `ss11` | 코드 기호 합자를 켭니다. 합쳐져도 칸 수와 커서 위치는 그대로입니다. |
+| `ss11` | 코드 기호 합자를 켭니다. 합쳐져도 전진폭은 그대로입니다. 커서 위치와 선택 표시는 앱에 따라 다를 수 있습니다. |
 
 `ss11`을 켜면 `=>`, `!=`, `->` 등은 하나의 모양으로 합쳐집니다. `::`, `||`, `&&`는 합쳐지지 않습니다.
 
@@ -95,8 +95,20 @@ VS Code의 위 설정은 편집기에만 적용됩니다. 통합 터미널에서
 ```
 
 - `font-display: swap`을 사용합니다. 웹폰트를 받기 전에는 Menlo, Consolas, Courier New 가운데 있는 글꼴을 영문 1칸 폭과 줄 높이를 맞춰 표시합니다.
-- 대체 글꼴 보정은 영문 폭에만 적용합니다. 웹폰트를 받기 전의 한글은 시스템 글꼴의 폭으로 표시됩니다.
+- 웹폰트를 받기 전의 한글은 Apple SD Gothic Neo(127.17%)나 맑은 고딕(110%)을 2칸 폭에 맞춰 표시합니다. 폭을 맞추기 위해 글자를 키우므로 Apple SD Gothic Neo의 한글은 잠깐 더 크게 보입니다. 이 보정은 `var(--traject-mono)`를 사용할 때 적용됩니다. 한글 대체 글꼴은 Windows Server 2022와 2025의 Chrome, Edge에서 확인했습니다. 일반 Windows 11, Windows Terminal, Linux, 실제 Safari와 Firefox는 확인하지 않았습니다.
 - 한글 전체를 담은 WOFF2는 굵기마다 약 460KB입니다. 글자를 덜어낸 Lite 파일은 제공하지 않습니다.
+
+## 호환 약속
+
+아래는 `1.0.0`부터 적용하며 `1.x` 동안 유지합니다.
+
+- 수록한 문자의 전진폭(0, 550, 1100)과 1000 em, 수직 지표(1005, -295, 0), 정적 굵기 400, 500, 700을 유지합니다.
+- 패밀리 이름, PostScript 이름, 파일명, 웹 경로, 태그 형식 `mono-vX.Y.Z`를 유지합니다.
+- 기본 자형과 `ss` 번호의 뜻을 유지하고, 수록한 문자를 빼지 않습니다.
+- 패치는 이름 표의 메타데이터, 문서, 패키지 구성 파일, CSS의 대체 글꼴 보정값만 바꿉니다. 글자 모양 수정, 문자 추가, 합자 추가는 마이너입니다. 위 항목의 변경, 기존 합자의 삭제와 기본 활성화는 메이저입니다.
+- 합자는 전진폭 유지까지만 약속합니다. 커서 위치는 앱에 따라 다릅니다.
+
+모든 앱에서의 동작은 약속하지 않습니다. 확인한 환경은 아래 지원 범위에 적습니다.
 
 ## 지원 범위
 
@@ -110,7 +122,7 @@ VS Code의 위 설정은 편집기에만 적용됩니다. 통합 터미널에서
 | 수직 지표 | ascender 1005, descender -295, lineGap 0 |
 | 힌팅 | 없음 |
 
-확인한 환경은 macOS의 Chrome, VS Code, Terminal.app과 Windows Server 2022와 2025의 Chrome, Edge, GDI입니다. 그 밖의 앱과 운영체제는 아직 확인하지 않았습니다.
+`1.0.0`은 macOS의 Chrome과 Windows Server 2022, 2025의 Chrome, Edge, GDI에서 확인했습니다. macOS의 VS Code와 Terminal.app은 글자 모양과 배치 표가 동일한 `0.8.0`에서 확인했습니다. 그 밖의 앱과 운영체제는 확인하지 않았습니다.
 
 ## 알려진 한계
 

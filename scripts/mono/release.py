@@ -1,6 +1,6 @@
 """Traject Mono 릴리스 파이프라인: 태그 파싱, 입력 점검(fail-closed), 재현 빌드, 저장소 폰트 일치 확인, Mono 전용 패키징.
 
-  python scripts/mono/release.py --tag mono-v0.8.0 --source-dir <비공개 작업 공간 루트> --out-dir <출력>
+  python scripts/mono/release.py --tag mono-v1.0.0 --source-dir <비공개 작업 공간 루트> --out-dir <출력>
 
 순서
   1. 태그(mono-v*)에서 버전을 읽고 mono/manifest.json, mono/package.json 버전과 같은지 확인합니다.

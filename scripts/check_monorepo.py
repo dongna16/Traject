@@ -13,7 +13,7 @@
      실행하고 입력 미확보 시 exit 1(fail-closed), Mono는 --latest=false, 발행 판정표 검사
   6-1. 태그 정책: 기존 v1.1.0~v1.4.0 유지, sans-vX.Y.Z와 vX.Y.Z 호환 태그 같은 커밋, Mono 커밋에 v* 단독 태그 없음
   7. 문서: 두 CHANGELOG의 현재 버전 항목, 한영 README 상단 표와 동영 확정 원칙(공식 서체, 릴리스 노트 섹션 없음),
-     Mono 사전 릴리스 링크(mono-v<버전>) 정합성과 태그 존재
+     Mono 릴리스 링크(mono-v<버전>) 정합성과 태그 존재, 과거 버전 링크의 태그 존재, mono/ 문서가 ZIP 밖 상대 경로를 가리키지 않는지
   8. --base-ref: 기준 대비 Sans 자산이 바뀌었으면 루트 package.json 버전도, mono/fonts가 바뀌었으면 mono 버전도 바뀌었는지
   9. --sans-frozen-ref: 기준 커밋과 Sans 경로(fonts, web, docs, package.json, LICENSE) 전 파일 SHA-256이 같은지
  10. --simulate-sync: 임시 복제본에서 Sans 경로 범위 동기화를 리허설하고 mono/와 .github/ 보존을 SHA-256으로 확인
@@ -299,9 +299,11 @@ def check_docs(ck: Checks, sans_version, mono_version):
     docs = {"README.md": ko, "README.en.md": en,
             "mono/README.md": (REPO / "mono/README.md").read_text(encoding="utf-8"),
             "mono/CHANGELOG.md": (REPO / "mono/CHANGELOG.md").read_text(encoding="utf-8")}
-    errs = mono_release_link_errors(docs, mono_version)
-    ck.add(f"Mono 사전 릴리스 링크 정합성(mono-v{mono_version}, 한영 README 표, mono/README, mono/CHANGELOG)", not errs, errs)
     tags = [x for x in C.git("tag", "-l").splitlines() if x]
+    errs = mono_release_link_errors(docs, mono_version, tags)
+    ck.add(f"Mono 릴리스 링크 정합성(mono-v{mono_version}, 한영 README 표, mono/README, mono/CHANGELOG, 과거 링크의 태그)", not errs, errs)
+    outside = [f"{n}: {m}" for n in ("mono/README.md", "mono/CHANGELOG.md") for m in re.findall(r"\]\((\.\./[^)\s]*)\)", docs[n])]
+    ck.add("mono/ 문서의 상대 링크가 ZIP 밖을 가리키지 않음", not outside, outside)
     ck.add(f"링크된 Mono 태그 mono-v{mono_version}가 존재하거나 다음 발행 대상(기존 Mono 태그보다 높은 버전)",
            not tags or mono_tag_ok(tags, mono_version), f"mono-v{mono_version} 태그 없음")
     ch = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
@@ -324,26 +326,32 @@ def mono_tag_ok(tags: list[str], version: str) -> bool:
     return f"{M.TAG_PREFIX}{version}" in tags or all(C.parse_version(version) > v for v in released)
 
 
-def mono_release_link_errors(docs: dict, version: str) -> list[str]:
-    """공개된 Mono 사전 릴리스 링크가 현재 Mono 버전 태그를 정확히 가리키는지 확인한다(문제 목록, 빈 목록이면 통과)."""
+def mono_release_link_errors(docs: dict, version: str, tags: list[str] | None = None) -> list[str]:
+    """Mono 릴리스 링크가 현재 Mono 버전 태그를 정확히 가리키는지, 변경 기록의 과거 버전 링크에 태그가 있는지 확인한다
+    (문제 목록, 빈 목록이면 통과). 태그가 하나도 없는 얕은 복제본에서는 태그 존재 확인을 건너뛴다."""
     url = f"https://github.com/dongna16/Traject/releases/tag/mono-v{version}"
     errs = []
     for name, text in docs.items():
         if name == "mono/CHANGELOG.md":   # 이전 판의 참조 링크(버전과 태그가 일치하는 줄)는 유지한다
+            for old in re.findall(r"(?m)^\[(\d+\.\d+\.\d+)\]: https://github\.com/dongna16/Traject/releases/tag/mono-v\1$", text):
+                if tags and old != version and f"{M.TAG_PREFIX}{old}" not in tags:
+                    errs.append(f"{name}: 태그가 없는 릴리스 링크 mono-v{old}")
             text = re.sub(r"(?m)^\[(\d+\.\d+\.\d+)\]: https://github\.com/dongna16/Traject/releases/tag/mono-v\1$", "", text)
         for found in re.findall(r"https?://github\.com/[^)\s]*/releases/tag/mono-v[^)\s]*", text):
             if found != url:
                 errs.append(f"{name}: 다른 Mono 릴리스 링크 {found}")
         if re.search(r"미공개|Unreleased|발행 예정|planned as", text):
             errs.append(f"{name}: 미공개 표기가 남아 있습니다")
+    pre = version.startswith("0.")   # 0.x는 사전 릴리스, 1.0.0부터는 정식 릴리스
+    kind = "사전 릴리스" if pre else "정식 릴리스"
     want = {
-        "README.md": f"| Traject Mono | `mono-v{version}` (사전 릴리스) |",
-        "README.en.md": f"| Traject Mono | `mono-v{version}` (pre-release) |",
+        "README.md": f"| Traject Mono | `mono-v{version}`" + (" (사전 릴리스)" if pre else "") + " |",
+        "README.en.md": f"| Traject Mono | `mono-v{version}`" + (" (pre-release)" if pre else "") + " |",
     }
     links = {
-        "README.md": f"[사전 릴리스]({url})",
-        "README.en.md": f"[Pre-release]({url})",
-        "mono/README.md": f"| 상태 | 사전 릴리스([`mono-v{version}`]({url})) |",
+        "README.md": f"[{kind}]({url})",
+        "README.en.md": f"[{'Pre-release' if pre else 'Release'}]({url})",
+        "mono/README.md": f"| 상태 | {kind}([`mono-v{version}`]({url})) |",
         "mono/CHANGELOG.md": f"[{version}]: {url}",
     }
     for name, s in list(want.items()) + list(links.items()):

@@ -1,6 +1,6 @@
 """Traject Mono 빌드 입력 점검, 재현 빌드, 검증, 패키징 공용 함수.
 
-0.8.0은 확정한 0.700 TTF 세 개(비공개 작업 공간)의 이름과 판 번호만 scripts/mono/rename.py로 바꿔 만듭니다. 0.700 입력의
+1.0.0은 확정한 0.700 TTF 세 개(비공개 작업 공간)의 이름과 판 번호만 scripts/mono/rename.py로 바꿔 만듭니다. 0.700 입력의
 경로와 SHA-256, 도구 버전은 scripts/mono/build-inputs.json에 고정해 두었고, 하나라도 없거나 다르면 빌드와 발행을 차단합니다.
 웹 파일(WOFF2, CSS)은 scripts/mono/web.py가 TTF에서 만듭니다.
 """
@@ -307,7 +307,7 @@ def manifest_files(mono_dir: Path) -> list[str]:
             + ["web/traject-mono.css", "LICENSE", "README.md", "CHANGELOG.md"])
 
 
-def manifest_from(mono_dir: Path, version: str, status: str = "pre-release") -> dict:
+def manifest_from(mono_dir: Path, version: str, status: str = "stable") -> dict:
     """mono/manifest.json 생성(현재 파일의 실측값으로)."""
     mono_dir = Path(mono_dir)
     fv = C.font_version(version)
