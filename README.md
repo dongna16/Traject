@@ -16,7 +16,7 @@ Traject는 비영리 IT 커뮤니티 젝트(JECT)의 공식 서체입니다.
 | 서체 | 버전 | 용도 | 다운로드 |
 |---|---|---|---|
 | Traject | `v1.7.0` | 본문, UI, 브랜드 그래픽(한글과 라틴 가변 산세리프, 굵기 300~800) | [최신 버전](https://github.com/dongna16/Traject/releases/latest), [jsDelivr CDN](https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.7.0/web/traject-lite.css) |
-| Traject Mono (Pilot) | `mono-v0.2.0` (파일럿) | 코드 편집기와 터미널(한글 1자가 영문 2자 폭인 고정폭, Regular와 Bold) | [파일럿 사전 릴리스](https://github.com/dongna16/Traject/releases/tag/mono-v0.2.0), 저장소 [`mono/fonts/`](./mono/fonts/) |
+| Traject Mono | `mono-v0.8.0` (사전 릴리스) | 코드 편집기와 터미널(한글 1자가 영문 2자 폭인 고정폭, Regular, Medium, Bold) | [사전 릴리스](https://github.com/dongna16/Traject/releases/tag/mono-v0.8.0), 저장소 [`mono/fonts/`](./mono/fonts/) |
 
 이 문서는 Traject를 안내합니다. Traject Mono의 구성, 설치, 편집기 설정, 라이선스는 [`mono/README.md`](./mono/README.md)에서 확인할 수 있습니다.
 

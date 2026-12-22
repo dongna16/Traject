@@ -1,9 +1,9 @@
 """Traject Mono 패키징: mono/를 먼저 검증한 뒤 Mono 파일만 TrajectMono-v<버전>.zip으로 묶습니다.
 
-  python scripts/mono/package.py --version 0.1.0 --out-dir <출력>
+  python scripts/mono/package.py --version 0.8.0 --out-dir <출력>
 
-ZIP 구성: TrajectMono-v<버전>/fonts/TrajectMonoPilot-{Regular,Bold}.ttf, LICENSE, README.md, CHANGELOG.md.
-TTF 2종과 SHA256SUMS.txt를 함께 둡니다. Sans 파일(TrajectVariable*, Traject-*.ttf, WOFF2, CSS)은 절대 넣지 않습니다.
+ZIP 구성: TrajectMono-v<버전>/ 아래 fonts/(TTF 3종), web/(WOFF2 3종과 CSS), LICENSE, README.md, CHANGELOG.md,
+manifest.json, SHA256SUMS.txt. ZIP 옆에 TTF 3종과 SHA256SUMS.txt를 둡니다. Sans 파일은 절대 넣지 않습니다.
 """
 from __future__ import annotations
 

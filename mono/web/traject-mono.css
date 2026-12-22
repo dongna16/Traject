@@ -1,0 +1,97 @@
+/* Traject Mono. SIL Open Font License 1.1, ../LICENSE */
+
+@font-face {
+  font-family: 'Traject Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./woff2/TrajectMono-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Traject Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./woff2/TrajectMono-Medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Traject Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./woff2/TrajectMono-Bold.woff2') format('woff2');
+}
+
+/* 웹폰트를 받기 전에 쓰는 대체 글꼴. 영문 1칸 폭과 줄 높이를 Traject Mono에 맞춥니다. */
+
+@font-face {
+  font-family: 'Traject Mono Fallback Menlo';
+  font-style: normal;
+  font-weight: 100 599;
+  src: local('Menlo Regular'), local('Menlo-Regular');
+  size-adjust: 91.35%;
+  ascent-override: 110.01%;
+  descent-override: 32.29%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Traject Mono Fallback Menlo';
+  font-style: normal;
+  font-weight: 600 900;
+  src: local('Menlo Bold'), local('Menlo-Bold');
+  size-adjust: 91.35%;
+  ascent-override: 110.01%;
+  descent-override: 32.29%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Traject Mono Fallback Consolas';
+  font-style: normal;
+  font-weight: 100 599;
+  src: local('Consolas');
+  size-adjust: 100.04%;
+  ascent-override: 100.46%;
+  descent-override: 29.49%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Traject Mono Fallback Consolas';
+  font-style: normal;
+  font-weight: 600 900;
+  src: local('Consolas Bold'), local('Consolas-Bold');
+  size-adjust: 100.04%;
+  ascent-override: 100.46%;
+  descent-override: 29.49%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Traject Mono Fallback Courier';
+  font-style: normal;
+  font-weight: 100 599;
+  src: local('Courier New'), local('CourierNewPSMT');
+  size-adjust: 91.65%;
+  ascent-override: 109.65%;
+  descent-override: 32.19%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Traject Mono Fallback Courier';
+  font-style: normal;
+  font-weight: 600 900;
+  src: local('Courier New Bold'), local('CourierNewPS-BoldMT');
+  size-adjust: 91.65%;
+  ascent-override: 109.65%;
+  descent-override: 32.19%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --traject-mono: 'Traject Mono', 'Traject Mono Fallback Menlo', 'Traject Mono Fallback Consolas', 'Traject Mono Fallback Courier', monospace;
+}

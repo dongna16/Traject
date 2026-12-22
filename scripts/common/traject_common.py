@@ -43,7 +43,8 @@ SANS_ASSET_PATHS = ["fonts/", "web/"]
 
 # Mono 배포 경로
 MONO_ROOT = "mono/"
-MONO_ARCHIVE_PATHS = ["mono/fonts/", "mono/LICENSE", "mono/README.md", "mono/CHANGELOG.md"]
+MONO_ARCHIVE_PATHS = ["mono/fonts/", "mono/web/", "mono/LICENSE", "mono/README.md", "mono/CHANGELOG.md",
+                      "mono/manifest.json", "mono/SHA256SUMS.txt"]
 
 # 어떤 서체의 릴리스 동기화도 절대 건드리지 않는 경로
 PROTECTED_SHARED = [
@@ -57,15 +58,17 @@ PROTECTED_SHARED = [
 ]
 
 # Sans 아카이브 안에 있으면 안 되는 이름 패턴, Mono 아카이브 안에 있으면 안 되는 이름 패턴
-SANS_FORBIDDEN_IN_MONO = ["TrajectVariable*", "Traject-*.ttf", "Traject-*.woff2", "traject*.css", "*.woff2"]
-MONO_FORBIDDEN_IN_SANS = ["TrajectMono*", "mono/*", "*/mono/*"]
+SANS_FORBIDDEN_IN_MONO = ["TrajectVariable*", "Traject-*.ttf", "Traject-*.woff2", "traject.css", "traject-lite.css",
+                          "traject-static.css", "traject-fallback.css", "traject-dynamic-subset.css", "dynamic-subset/*"]
+MONO_FORBIDDEN_IN_SANS = ["TrajectMono*", "traject-mono*", "mono/*", "*/mono/*"]
 
 JUNK_NAMES = {".DS_Store", "__MACOSX", "__pycache__", ".git", "Thumbs.db"}
 ZIP_DATE = (2026, 12, 18, 0, 0, 0)
 
 SANS_STATIC_STYLES = ["Light", "Regular", "Medium", "SemiBold", "Bold", "ExtraBold"]
 SANS_STATIC_WEIGHTS = {"Light": 300, "Regular": 400, "Medium": 500, "SemiBold": 600, "Bold": 700, "ExtraBold": 800}
-MONO_STYLES = ["Regular", "Bold"]
+MONO_STYLES = ["Regular", "Medium", "Bold"]
+MONO_STATIC_WEIGHTS = {"Regular": 400, "Medium": 500, "Bold": 700}
 
 
 class FailClosed(SystemExit):

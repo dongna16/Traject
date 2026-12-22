@@ -1,8 +1,8 @@
 {
   "name": "traject-mono-font",
-  "version": "0.2.0",
+  "version": "0.8.0",
   "private": true,
-  "description": "Traject Mono Pilot: Hangul and Latin monospaced typeface for JECT (pilot)",
+  "description": "Traject Mono: Hangul and Latin monospaced typeface for JECT (pre-release)",
   "license": "OFL-1.1",
   "author": "Kim Dongyoung",
   "homepage": "https://github.com/dongna16/Traject/tree/main/mono",
@@ -25,13 +25,17 @@
   ],
   "files": [
     "fonts",
+    "web",
     "LICENSE",
     "README.md",
     "CHANGELOG.md",
-    "manifest.json"
+    "manifest.json",
+    "SHA256SUMS.txt"
   ],
   "exports": {
     "./fonts/*.ttf": "./fonts/*.ttf",
+    "./web/traject-mono.css": "./web/traject-mono.css",
+    "./web/woff2/*.woff2": "./web/woff2/*.woff2",
     "./manifest.json": "./manifest.json",
     "./LICENSE": "./LICENSE",
     "./package.json": "./package.json"

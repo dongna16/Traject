@@ -1,100 +1,132 @@
-# Traject Mono (Pilot) 0.2.0
+# Traject Mono 0.8.0
 
-Traject Mono는 젝트(JECT) 공식 서체 Traject와 짝을 이루는 고정폭 서체입니다. 코드 편집기와 터미널에서 한글 1자가 영문 2자와 정확히 동일한 폭을 차지하도록 설계했습니다.
+Traject Mono는 젝트(JECT)의 공식 서체 Traject와 함께 사용하는 고정폭 공식 서체입니다. 코드 편집기와 터미널에서 한글 1자가 영문 2자와 동일한 폭을 차지합니다.
 
-현재 버전은 실사용 검토를 위한 **파일럿(`0.2.0`)**이며 정식 배포본이 아닙니다. 패밀리 이름도 정식판과 구분되도록 `Traject Mono Pilot`을 사용합니다.
+`0.8.0`은 정식판(1.0) 전에 실사용으로 확인하는 사전 릴리스입니다.
 
 | 항목 | 내용 |
 | --- | --- |
-| 상태 | 파일럿 사전 릴리스([`mono-v0.2.0`](https://github.com/dongna16/Traject/releases/tag/mono-v0.2.0)) |
-| 다운로드 경로 | [GitHub Releases (`mono-v0.2.0`)](https://github.com/dongna16/Traject/releases/tag/mono-v0.2.0), 저장소 [`mono/fonts/`](./fonts/) 폴더 |
-| 패밀리 이름 | `Traject Mono Pilot` (`Regular` 400, `Bold` 700) |
-| 폰트 내부 버전 | `Version 0.200` (`head.fontRevision` 0.200) |
-| 라이선스 | SIL Open Font License 1.1 ([`mono/LICENSE`](./LICENSE)) |
-| 변경 기록 | [`mono/CHANGELOG.md`](./CHANGELOG.md) |
+| 상태 | 사전 릴리스([`mono-v0.8.0`](https://github.com/dongna16/Traject/releases/tag/mono-v0.8.0)) |
+| 다운로드 경로 | [GitHub Releases (`mono-v0.8.0`)](https://github.com/dongna16/Traject/releases/tag/mono-v0.8.0), 저장소 [`mono/fonts/`](./fonts/) 폴더 |
+| 패밀리 이름 | `Traject Mono` (`Regular` 400, `Medium` 500, `Bold` 700) |
+| 폰트 내부 버전 | `Version 0.800` |
+| 라이선스 | SIL Open Font License 1.1 ([`LICENSE`](./LICENSE)) |
+| 변경 기록 | [`CHANGELOG.md`](./CHANGELOG.md) |
 
 ## 파일 구성
 
-| 파일 | 굵기 | 용도 |
-| --- | --- | --- |
-| `fonts/TrajectMonoPilot-Regular.ttf` | 400 | 본문 코드와 터미널 |
-| `fonts/TrajectMonoPilot-Bold.ttf` | 700 | 강조와 굵은 글씨 |
-| `LICENSE` | | Traject Mono 원천별 저작권 고지와 SIL Open Font License 1.1 전문 |
-| `manifest.json` | | 버전, 파일별 SHA-256, 기대 메타데이터(검증 스크립트가 사용) |
-
-두 글꼴 파일은 하나의 패밀리(`Traject Mono Pilot`)로 묶여 있어 편집기와 터미널에서 굵게(bold) 스타일을 지정하면 Bold 파일이 자동으로 연결됩니다.
+| 경로 | 용도 |
+| --- | --- |
+| `fonts/TrajectMono-Regular.ttf`, `TrajectMono-Medium.ttf`, `TrajectMono-Bold.ttf` | 컴퓨터에 설치해 사용하는 글꼴 |
+| `web/traject-mono.css`, `web/woff2/` | 웹 페이지에 사용하는 CSS와 전체 WOFF2 |
+| `LICENSE` | 원천별 저작권 고지와 SIL Open Font License 1.1 전문 |
+| `manifest.json`, `SHA256SUMS.txt` | 버전과 파일별 SHA-256 |
 
 ## 설치
 
-이전 판이 설치되어 있으면 새 파일로 교체한 뒤 사용 중인 편집기와 터미널을 다시 시작합니다.
+ZIP을 푼 뒤 `fonts/` 폴더의 TTF 세 개를 설치합니다. 설치한 뒤에는 편집기와 터미널을 완전히 종료하고 다시 실행합니다.
 
-- macOS: `fonts/` 폴더의 두 TTF 파일을 열어 서체 관리자(Font Book)에서 '설치'를 누릅니다.
-- Windows: 두 TTF 파일을 선택한 뒤 오른쪽 클릭 메뉴에서 '설치'를 선택합니다.
-- Linux: `~/.local/share/fonts/` 폴더에 두 TTF 파일을 복사한 뒤 `fc-cache -fv`를 실행합니다.
+- macOS: TTF 세 개를 선택해 열고 서체 관리자(Font Book)에서 '설치'를 누릅니다.
+- Windows: TTF 세 개를 선택한 뒤 오른쪽 클릭 메뉴에서 '설치'를 선택합니다.
+- Linux: `~/.local/share/fonts/` 폴더에 TTF 세 개를 복사한 뒤 `fc-cache -fv`를 실행합니다.
+
+파일이 온전한지 확인하려면 ZIP을 푼 폴더에서 `shasum -a 256 -c SHA256SUMS.txt`를 실행합니다.
+
+## Traject Mono Pilot에서 옮기기
+
+`0.7` 이하의 `Traject Mono Pilot`과는 이름이 다른 별도의 글꼴이므로 자동으로 교체되지 않습니다.
+
+1. 위 방법으로 `Traject Mono`를 설치합니다.
+2. 편집기와 터미널의 글꼴 설정에서 `Traject Mono Pilot`을 `Traject Mono`로 바꿉니다. `Traject Mono Pilot Medium`을 지정했다면 `Traject Mono Medium`으로 바꿉니다.
+3. 앱을 다시 실행해 새 글꼴이 적용된 것을 확인합니다.
+4. `TrajectMonoPilot-*.ttf`를 서체 관리자(macOS)나 설정의 글꼴 화면(Windows)에서 따로 제거합니다.
 
 ## 편집기와 터미널 설정
 
-VS Code의 `settings.json` 설정 예시는 다음과 같습니다.
+VS Code `settings.json` 예시입니다.
 
 ```json
 {
-  "editor.fontFamily": "'Traject Mono Pilot', monospace",
+  "editor.fontFamily": "'Traject Mono', monospace",
   "editor.fontSize": 14,
   "editor.fontLigatures": false,
-  "terminal.integrated.fontFamily": "'Traject Mono Pilot'"
+  "terminal.integrated.fontFamily": "'Traject Mono'"
 }
 ```
 
-Ghostty 설정 파일 예시는 다음과 같습니다.
+Ghostty 설정 예시입니다.
 
 ```ini
-font-family = Traject Mono Pilot
+font-family = Traject Mono
 font-size = 14
 ```
 
-iTerm2에서는 Settings 메뉴의 Profiles 탭 안에 있는 Text 항목에서 글꼴을 `Traject Mono Pilot`으로 선택합니다. 한글과 기호 칸 폭이 정확히 맞도록 'Unicode version 9+ widths'는 켜고, 'Ambiguous characters are double-width'는 해제합니다.
+iTerm2에서는 'Unicode version 9+ widths'는 켜고 'Ambiguous characters are double-width'는 해제합니다.
 
-## 사양
+## 선택 기능: `ss03`과 `ss11`
+
+두 기능 모두 기본으로 꺼져 있습니다.
+
+| 기능 | 내용 |
+| --- | --- |
+| `ss03` | 소문자 `l`을 이전 모양으로 표시합니다. |
+| `ss11` | 코드 기호 합자를 켭니다. 합쳐져도 칸 수와 커서 위치는 그대로입니다. |
+
+`ss11`을 켜면 `=>`, `!=`, `->` 등은 하나의 모양으로 합쳐집니다. `::`, `||`, `&&`는 합쳐지지 않습니다.
+
+| 환경 | 설정 |
+| --- | --- |
+| VS Code | `"editor.fontLigatures": "'ss11'"` 또는 `"'ss03'"`, 둘 다 켤 때는 `"'ss03', 'ss11'"` |
+| Ghostty | `font-feature = ss11` |
+| CSS | `font-feature-settings: "ss11" 1;` |
+
+## 웹에서 사용
+
+`web/` 폴더를 구조 그대로 서비스에 복사하고 CSS를 연결합니다. CSS는 같은 폴더의 `woff2/`를 상대 경로로 읽습니다.
+
+```html
+<link rel="stylesheet" href="/fonts/traject-mono/traject-mono.css">
+<style>
+  code, pre, kbd { font-family: var(--traject-mono); font-synthesis: none; }
+</style>
+```
+
+- `font-display: swap`을 사용합니다. 웹폰트를 받기 전에는 Menlo, Consolas, Courier New 가운데 있는 글꼴을 영문 1칸 폭과 줄 높이를 맞춰 표시합니다.
+- 대체 글꼴 보정은 영문 폭에만 적용합니다. 웹폰트를 받기 전의 한글은 시스템 글꼴의 폭으로 표시됩니다.
+- 한글 전체를 담은 WOFF2는 굵기마다 약 460KB입니다. 글자를 덜어낸 Lite 파일은 제공하지 않습니다.
+
+## 지원 범위
 
 | 항목 | 값 |
 | --- | --- |
-| UPM | 1000 |
-| 수록 범위 | 굵기마다 12,684글리프, 12,419자 매핑 |
-| 전진폭 | 0(결합 부호), 550(1칸), 1100(2칸) 세 가지만 사용, `post.isFixedPitch` 1 |
-| 1칸 폭 | 550(영문, 숫자, 구두점, 기호 대부분) |
-| 2칸 폭 | 1100(완성형 한글, 호환 자모, 전각 영숫자와 부호 등) |
-| 한글 | 완성형 11,172자, 호환 자모 51자, 아래아(`ㆍ`, U+318D), 한글 채움(U+3164), 현대 첫가끝 자모 67자 |
-| 라틴과 기호 | Geist Mono 기반 재설계(550폭), 작은 크기 식별성을 높인 기술 기호 191자, 고정폭에 맞춰 보정한 `₩`와 `‰` |
-| 한글 배율 | Traject 1.3 한글을 1.093배로 확대해 2칸 가운데에 배치 |
-| 커닝과 합자 | 커닝과 코드 기호 합자 없음. 분해된(NFD) 한글을 완성형으로 합치는 `ccmp`만 적용 |
-| 전각 영숫자 | `U+FF01~FF5E`, `U+FFE0~FFE6` 101자 |
-| 힌팅 | 없음(무힌팅, `gasp` 0x000F) |
-| 수직 메트릭 | ascender 1005, descender -295, lineGap 0 |
+| 굵기 | 정적 400, 500, 700 |
+| 수록 범위 | 굵기마다 13,050글리프, 12,797자 매핑 |
+| 전진폭 | 0(결합 부호), 550(1칸), 1100(2칸) |
+| 한글 | 완성형 11,172자, 호환 자모, 현대 첫가끝 자모. 분해된(NFD) 한글은 완성형으로 합쳐 표시 |
+| 라틴과 기호 | 라틴, 숫자, 구두점, 그리스 대문자, 상자선, 블록, 점자 256자, 터미널 도구에서 쓰는 도형과 별표 |
+| 수직 지표 | ascender 1005, descender -295, lineGap 0 |
+| 힌팅 | 없음 |
+
+확인한 환경은 macOS의 Chrome, Windows Server 2022와 2025의 Chrome, Edge, GDI입니다. 그 밖의 앱과 운영체제는 아직 확인하지 않았습니다.
 
 ## 알려진 한계
 
-- 굵기와 기울임꼴: Regular(400)와 Bold(700) 두 굵기만 제공하며 기울임꼴(Italic) 파일은 포함하지 않습니다. 테마에서 주석이나 키워드에 기울임꼴을 지정하면 편집기나 터미널이 합성 기울임을 적용할 수 있습니다.
-- 기호 수록 범위: 굵기마다 12,684글리프, 12,419자를 매핑하며 자주 사용하는 코딩 기호, 기술 기호, 상자선이 중심입니다. KS X 1001 기호 영역 987자 가운데 530자는 Pilot 0.2에 수록하지 않았고 시스템 대체 글꼴로 표시됩니다.
-- Windows 미검증: 모든 화면 검증은 macOS 환경 기준입니다. Windows DirectWrite와 ClearType의 1x 렌더링은 아직 검증하지 않았습니다.
-- 첫가끝 자모: 현대 한글 자모(초성 19자, 중성 21자, 종성 27자)만 수록했고 옛 자모는 없습니다. 글자 조합(셰이핑)을 하지 않는 일부 터미널에서는 분해된(NFD) 한글의 칸 수는 맞지만 획이 겹쳐 보입니다. 홀로 입력한 중성과 종성은 앞 글자와 겹칩니다.
-- 작은 기호: `⌫`, `⌦`는 세로로 길어 보이고, `‰`는 700의 작은 크기에서 속공간이 뭉칠 수 있습니다.
-- 상자선: macOS용 VS Code 편집기의 기본 줄 높이에서는 세로선 사이에 약 1px 틈이 남습니다. 통합 터미널과 Terminal.app에서는 이어지는 것을 확인했습니다.
-- 모호 폭 문자: `※`, `★`, `℃` 같은 동아시아 모호 폭 문자는 기본 `wcwidth` 규칙에 맞춰 1칸(550)으로 설계했습니다.
-- 저해상도 화면: 힌팅이 없어 Windows 저해상도 GDI 화면에서는 획이 흐리게 보일 수 있습니다.
-- 메타데이터 URL: 폰트 `name` 테이블의 제조사와 디자이너 URL(`nameID` 11, 12)은 파일럿에 수록하지 않았습니다.
+- 두 자리 원숫자 `⑩~⑳`은 터미널의 폭 계산에 맞춰 1칸에 표시하므로 작은 크기에서 서로 구분하기 어렵습니다.
+- `‰`, `⌫`, `⌦`처럼 점과 가는 획이 모인 기호는 1x 화면의 작은 크기에서 뭉쳐 보입니다. `⌫⌦`를 공백 없이 쓰면 두 모양이 맞닿아 보입니다.
+- 4종 묶음(Regular, Bold 등)만 인식하는 Windows GDI 앱에서는 Medium이 `Traject Mono Medium`이라는 별도 패밀리로 보입니다.
+- Windows 확인은 Server판에서 했습니다. 일반 데스크톱 Windows, Windows Terminal, 콘솔은 확인하지 않았습니다.
+- 기울임꼴 파일은 없습니다. 앱이 기울임을 지정하면 합성 기울임이 적용될 수 있습니다.
+- 터미널이 Unicode 6 폭 규칙을 쓰거나 모호 폭 문자를 2칸으로 설정하면 일부 기호의 칸이 어긋납니다.
+- 글자 조합을 하지 않는 터미널에서는 분해된(NFD) 한글의 획이 겹쳐 보일 수 있습니다. 홀로 쓴 결합 자모는 다음 글자와 겹칠 수 있습니다.
+- macOS용 VS Code 편집기의 기본 줄 높이에서는 상자선 세로획 사이에 약 1px 틈이 남을 수 있습니다.
 
 ## 라이선스와 출처
 
-SIL Open Font License 1.1로 배포되며, 원천별 저작권 고지와 전문은 [`mono/LICENSE`](./LICENSE)에 수록되어 있습니다. 저장소 루트의 `LICENSE`는 Traject(Sans) 전용이므로 Traject Mono를 재배포할 때는 `mono/LICENSE`를 함께 포함해야 합니다.
+SIL Open Font License 1.1로 배포합니다. 재배포할 때는 [`LICENSE`](./LICENSE)를 함께 포함해야 합니다. 저장소 루트의 `LICENSE`는 Traject(Sans) 전용입니다.
 
-- 한글: Traject 1.3(Asta Sans 기반), Copyright (c) 2026 Kim Dongyoung, Copyright 2024 The Asta Sans Project Authors
-- 라틴, 숫자, 구두점, 박스 그리기, 기호 대부분: [Geist Mono](https://github.com/vercel/geist-font) 기반 재설계, Copyright 2026 The Geist Project Authors
-- 일부 기호: Traject(Inter 기반) 윤곽과 시각 비례 보정, Copyright (c) 2016 The Inter Project Authors
+- 한글: Traject(Asta Sans 기반), Copyright (c) 2026 Kim Dongyoung, Copyright 2024 The Asta Sans Project Authors
+- 라틴, 숫자, 구두점, 상자선, 기호 대부분: [Geist Mono](https://github.com/vercel/geist-font) 기반 재설계, Copyright 2026 The Geist Project Authors
+- 일부 기호: Traject(Inter 기반) 윤곽, Copyright (c) 2016 The Inter Project Authors
+- 일부 별표와 `❯`: [Iosevka](https://github.com/be5invis/Iosevka) 기반, Copyright (c) 2015-2026, Renzhi Li
 
 디자인과 제작: 김동영 (Kim Dongyoung)
-
-## 향후 계획
-
-- 각 편집기와 터미널에 실제로 설치해 칸 폭과 렌더링을 확인한 뒤 파일럿 피드백을 반영합니다.
-- 정식판에서는 패밀리 이름을 `Traject Mono`로 정리하고 `nameID` 11, 12를 추가하는 방안을 검토합니다.
-- 버전은 `mono/package.json`, `mono/manifest.json`, 폰트 내부 버전, `mono-v*` 태그를 함께 갱신하며, Traject(Sans) 릴리스와 독립적으로 발행합니다.

@@ -110,15 +110,15 @@ class FailClosed(unittest.TestCase):
             self.assertBlocked(run("scripts/mono/release.py", "--tag", "sans-v1.4.0", "--out-dir", out))
 
     def test_mono_tampered_input_blocked(self):
-        """입력 고정 목록의 파일이 하나라도 다르면 차단(진입점만 있고 나머지가 없거나 내용이 다른 작업 공간)."""
+        """입력 고정 목록의 파일이 하나라도 다르면 차단(일부만 있거나 내용이 다른 작업 공간)."""
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp)
-            entry = src / "scripts/traject_mono/pilot_build.py"
+            entry = src / "build/traject-mono/pilot-0.7/fonts/TrajectMonoPilot-Regular.ttf"
             entry.parent.mkdir(parents=True)
-            entry.write_text("raise SystemExit('must not run')\n")
+            entry.write_bytes(b"x")
             r = run("scripts/mono/build.py", "--out-dir", src / "out", "--source-dir", src)
             self.assertBlocked(r)
-            self.assertIn("입력 SHA-256 불일치: scripts/traject_mono/pilot_build.py", r.stderr)
+            self.assertIn("입력 SHA-256 불일치: build/traject-mono/pilot-0.7/fonts/TrajectMonoPilot-Regular.ttf", r.stderr)
 
 
 class Isolation(unittest.TestCase):
@@ -141,9 +141,10 @@ class Isolation(unittest.TestCase):
             r = run("scripts/mono/package.py", "--version", MONO_V, "--out-dir", out)
             self.assertEqual(r.returncode, 0, r.stderr)
             names = zipfile.ZipFile(Path(out) / f"TrajectMono-v{MONO_V}.zip").namelist()
-            self.assertEqual(sorted(n for n in names if not n.endswith("/")), [
-                f"TrajectMono-v{MONO_V}/CHANGELOG.md", f"TrajectMono-v{MONO_V}/LICENSE", f"TrajectMono-v{MONO_V}/README.md",
-                f"TrajectMono-v{MONO_V}/fonts/TrajectMonoPilot-Bold.ttf", f"TrajectMono-v{MONO_V}/fonts/TrajectMonoPilot-Regular.ttf"])
+            styles = ("Bold", "Medium", "Regular")
+            want = ["CHANGELOG.md", "LICENSE", "README.md", "SHA256SUMS.txt", "manifest.json", "web/traject-mono.css"]
+            want += [f"fonts/TrajectMono-{s}.ttf" for s in styles] + [f"web/woff2/TrajectMono-{s}.woff2" for s in styles]
+            self.assertEqual(sorted(n for n in names if not n.endswith("/")), sorted(f"TrajectMono-v{MONO_V}/{n}" for n in want))
             self.assertFalse(C.forbidden_members(names, C.SANS_FORBIDDEN_IN_MONO))
 
     def test_package_refuses_wrong_version(self):

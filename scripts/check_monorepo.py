@@ -7,7 +7,7 @@
   2. Sans 메타데이터: 루트 package.json 버전과 폰트 내부 버전, name, head.fontRevision, 고정 파일명, CSS 참조, LICENSE
   3. Mono 메타데이터: mono/manifest.json 해시, name, head.fontRevision, post.isFixedPitch, 폭 {0, 550, 1100}, mono/LICENSE
   4. 패키지 분리: 루트 package.json에 mono 경로 없음, mono/package.json은 별도 이름과 private
-  5. LICENSE 분리: 루트는 Traject 고지 3줄과 표준 SIL OFL 1.1, mono/는 원천별 고지 5줄과 같은 전문
+  5. LICENSE 분리: 루트는 Traject 고지 3줄과 표준 SIL OFL 1.1, mono/는 원천별 고지 6줄과 같은 전문
   6. 워크플로 격리: release-sans.yml은 sans-v*만, release-mono.yml은 mono-v*만, v* 태그는 어떤 워크플로도 시작하지 않음
      자동 발행 opt-in 분리: verify 작업은 비밀 없이 비발행 검증만, publish 작업은 vars.TRAJECT_*_AUTO_RELEASE == 'true'일 때만
      실행하고 입력 미확보 시 exit 1(fail-closed), Mono는 --latest=false, 발행 판정표 검사
@@ -102,7 +102,7 @@ def check_licenses(ck: Checks):
     mh = mono.split("\n\n", 1)[0].splitlines()
     ck.add("루트 LICENSE: Traject 고지 3줄(김동영, Asta Sans, Inter)", rh == ROOT_LICENSE_HEAD, rh)
     ck.add("루트 LICENSE: Mono 원천(Geist, Traject Mono) 미포함", "Geist" not in root and "Traject Mono" not in root)
-    ck.add("mono/LICENSE: 원천별 고지 5줄(Traject Mono Pilot, Traject, Asta Sans, Geist, Inter)", mh == M.LICENSE_LINES, mh)
+    ck.add("mono/LICENSE: 원천별 고지 6줄(Traject Mono, Traject, Asta Sans, Geist, Inter, Iosevka)", mh == M.LICENSE_LINES, mh)
     ck.add("두 LICENSE의 SIL OFL 1.1 전문 동일", root.split(OFL_SPLIT, 1)[1] == mono.split(OFL_SPLIT, 1)[1])
     body = root.split(OFL_SPLIT, 1)[1]
     std = ("SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007" in body and "PREAMBLE" in body
@@ -337,13 +337,13 @@ def mono_release_link_errors(docs: dict, version: str) -> list[str]:
         if re.search(r"미공개|Unreleased|발행 예정|planned as", text):
             errs.append(f"{name}: 미공개 표기가 남아 있습니다")
     want = {
-        "README.md": f"| Traject Mono (Pilot) | `mono-v{version}` (파일럿) |",
-        "README.en.md": f"| Traject Mono (Pilot) | `mono-v{version}` (pilot) |",
+        "README.md": f"| Traject Mono | `mono-v{version}` (사전 릴리스) |",
+        "README.en.md": f"| Traject Mono | `mono-v{version}` (pre-release) |",
     }
     links = {
-        "README.md": f"[파일럿 사전 릴리스]({url})",
-        "README.en.md": f"[Pilot pre-release]({url})",
-        "mono/README.md": f"| 상태 | 파일럿 사전 릴리스([`mono-v{version}`]({url})) |",
+        "README.md": f"[사전 릴리스]({url})",
+        "README.en.md": f"[Pre-release]({url})",
+        "mono/README.md": f"| 상태 | 사전 릴리스([`mono-v{version}`]({url})) |",
         "mono/CHANGELOG.md": f"[{version}]: {url}",
     }
     for name, s in list(want.items()) + list(links.items()):
@@ -428,7 +428,7 @@ def simulate_sync(ck: Checks):
         ck.add("경로 범위 동기화 리허설: mono/, .github/, scripts/, tests/ 무손상, 변경은 허용 경로 3건만", ok, detail)
         # (3) 경계 밖 쓰기 시도는 차단되는지(입력에 mono/가 섞이면 fail-closed)
         (stage / "mono").mkdir(exist_ok=True)
-        (stage / "mono/TrajectMonoPilot-Regular.ttf").write_bytes(b"x")
+        (stage / "mono/TrajectMono-Regular.ttf").write_bytes(b"x")
         r2 = subprocess.run([sys.executable, str(clone / "scripts/sans/sync.py"), "--source-dir", str(stage), "--repo", str(clone),
                              "--dry-run"], capture_output=True, text=True)
         ck.add("Sans 입력에 Mono 파일이 섞이면 동기화 차단(exit 1)", r2.returncode == 1, r2.stderr[-300:])

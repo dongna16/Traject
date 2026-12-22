@@ -1,7 +1,8 @@
 """Traject Mono 검증: mono/ 폰트 메타데이터(name 1, 2, 3, 4, 5, 6, head.fontRevision, post.isFixedPitch, 폭 {0, 550, 1100}),
-manifest.json 해시, mono/LICENSE(원천별 저작권 5줄과 SIL OFL 1.1 전문), package.json, CHANGELOG를 확인합니다.
+manifest.json과 SHA256SUMS.txt 해시, WOFF2와 CSS 재생성 일치,
+mono/LICENSE(원천별 저작권 6줄과 SIL OFL 1.1 전문), package.json, CHANGELOG를 확인합니다.
 
-  python scripts/mono/verify.py [--version 0.1.0] [--compare-build <재현 빌드 fonts 폴더>] [--json <출력>]
+  python scripts/mono/verify.py [--version 0.8.0] [--compare-build <재현 빌드 fonts 폴더>] [--json <출력>]
 
 --compare-build를 주면 재현 빌드 결과가 저장소 폰트와 같은지(바이트, 또는 head 생성/수정 시각만 다른지) 확인합니다.
 하나라도 어긋나면 exit 1입니다.
