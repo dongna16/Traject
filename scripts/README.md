@@ -5,10 +5,10 @@
 | 구분 | 경로 | 태그 | 아카이브 |
 | --- | --- | --- | --- |
 | Traject(Sans) | 루트 `fonts/`, `web/`, `docs/`, `package.json`, `LICENSE`, `CHANGELOG.md` | `sans-v*`와 같은 커밋의 `v*` 호환 태그(기존 `v1.1.0`~`v1.4.0` 유지) | `TrajectSans-v<버전>.zip`, `TrajectVariable.ttf` |
-| Traject Mono | `mono/` | `mono-v*`(`v*` 태그 없음) | `TrajectMono-v<버전>.zip`, `TrajectMonoPilot-*.ttf` |
+| Traject Mono | `mono/` | `mono-v*`(`v*` 태그 없음) | `TrajectMono-v<버전>.zip`, `TrajectMono-*.ttf` |
 | 공용 도구 | `scripts/`, `tests/`, `.github/` | | |
 
-필요한 도구는 Python 3.14, `fonttools`, `brotli`, `pyyaml`입니다. Mono 재현 빌드에는 `scripts/mono/build-inputs.json`에 고정한 도구 버전(`fonttools`, `skia-pathops`, `numpy`, `uharfbuzz`)이 추가로 필요합니다.
+필요한 도구는 Python 3.14, `fonttools`, `brotli`, `pyyaml`입니다. Mono 재현 빌드에는 `scripts/mono/build-inputs.json`에 고정한 도구 버전(`fonttools`, `brotli`)을 맞춰야 합니다.
 
 ## 스크립트
 
@@ -20,8 +20,10 @@
 | `scripts/sans/sync.py` | 경로 범위 동기화입니다. Sans 허용 경로만 갱신하고 `mono/`, `.github/`, `scripts/`, `tests/`, README는 절대 바꾸지 않습니다. |
 | `scripts/sans/regress.py` | 공개 폰트를 HarfBuzz로 셰이핑해 기준값(`tests/golden/sans-shaping.json`)과 비교합니다. 표본 문자열 13개의 글리프와 위치(가변 300, 400, 700, 800, Lite, 정적 Regular와 Bold, 기능 5조건), 윤곽, cmap, 폭, 레이아웃 테이블 지문, 완성형 한글 NFD 조합을 검사합니다. 의도한 변경이면 `--write`로 기준값을 갱신하고 차이를 커밋에 함께 남깁니다. |
 | `scripts/sans/release.py` | 태그 파싱, 입력 점검, 스테이징, 저장소 일치 확인, 패키징을 한 번에 실행합니다. `--check-compat-tags`는 `sans-vX.Y.Z`와 `vX.Y.Z` 호환 태그가 같은 커밋인지 확인합니다. |
-| `scripts/mono/build.py` | `build-inputs.json`의 입력 26개(파이프라인 모듈과 원천 TTF)와 도구 버전을 확인한 뒤 Mono를 재현 빌드합니다. 작업 공간 쓰기는 차단합니다. |
-| `scripts/mono/verify.py` | Mono 메타데이터, 고정폭(`post.isFixedPitch` 1, 폭 0, 550, 1100), `manifest.json` 해시, `mono/LICENSE`를 검증합니다. |
+| `scripts/mono/build.py` | `build-inputs.json`의 0.700 TTF 3개와 도구 버전을 확인한 뒤 `rename.py`로 이름과 판 번호를 바꿔 Mono를 재현 빌드합니다. |
+| `scripts/mono/rename.py` | 0.700 TTF의 `name`과 `head` 표만 바꿉니다. |
+| `scripts/mono/web.py` | TTF에서 전체 WOFF2 3개와 CSS(대체 글꼴 보정 포함)를 만듭니다. |
+| `scripts/mono/verify.py` | Mono 메타데이터, 고정폭(`post.isFixedPitch` 1, 폭 0, 550, 1100), `manifest.json`과 `SHA256SUMS.txt` 해시, WOFF2와 CSS 재생성 일치, `mono/LICENSE`를 검증합니다. |
 | `scripts/mono/package.py` | 검증을 통과한 Mono 파일만 `TrajectMono-v<버전>.zip`으로 묶습니다. |
 | `scripts/mono/release.py` | 태그 파싱, 입력 점검, 재현 빌드와 저장소 폰트 비교, 패키징을 한 번에 실행합니다. |
 | `scripts/check_monorepo.py` | 경로 경계, 두 서체 메타데이터, `LICENSE` 분리, 워크플로 격리, 문서 원칙을 한 번에 검사합니다. |
@@ -64,9 +66,7 @@
 
 ## Traject Mono 릴리스 순서
 
-`build-inputs.json`의 재현 빌드는 현재 `0.1.0`만 만듭니다. `0.2.0`은 비공개 작업 공간에서 단계별로 만든 TTF를 그대로 게시했으므로 `release.py`는 버전 불일치로 차단됩니다. 이 판은 2번 대신 `python scripts/mono/verify.py --version 0.2.0`과 `python scripts/mono/package.py --version 0.2.0 --out-dir <출력>`으로 검증하고 패키징하며, 자동 발행은 사용하지 않습니다.
-
-1. 비공개 작업 공간에서 새 버전을 빌드하고 `mono/fonts/`, `mono/manifest.json`, `mono/package.json`, `mono/CHANGELOG.md`, `scripts/mono/build-inputs.json`을 함께 갱신합니다.
+1. 비공개 작업 공간에서 새 버전을 빌드하고 `mono/fonts/`, `mono/package.json`, `mono/CHANGELOG.md`, `mono/README.md`, `scripts/mono/build-inputs.json`을 함께 갱신한 뒤 `python scripts/mono/web.py`를 실행하고 `manifest.json`과 `SHA256SUMS.txt`를 다시 씁니다(`monolib_release.write_manifest`).
 2. `python scripts/mono/release.py --version X.Y.Z --source-dir <작업 공간 루트> --out-dir /tmp/mono-release`로 재현 빌드와 패키징을 확인합니다.
 3. `mono-vX.Y.Z` 주석 태그를 푸시합니다(`v*` 태그는 붙이지 않습니다).
-4. 로컬 빌드 배포 모드에서는 `gh release create mono-vX.Y.Z --verify-tag --latest=false`(`0.x`일 때는 `--prerelease` 추가)로 `TrajectMono-vX.Y.Z.zip`, `TrajectMonoPilot-*.ttf`, `SHA256SUMS.txt`를 직접 발행합니다. 이때 `release-mono.yml`은 비발행 검증만 실행합니다. 자동 발행을 켠 경우에는 태그 푸시만으로 `release-mono.yml`이 재현 빌드와 발행을 실행하며, 최신 릴리스는 항상 Traject(Sans)에 남도록 `--latest=false`로 발행합니다.
+4. 로컬 빌드 배포 모드에서는 `gh release create mono-vX.Y.Z --verify-tag --latest=false`(`0.x`일 때는 `--prerelease` 추가)로 `TrajectMono-vX.Y.Z.zip`, `TrajectMono-*.ttf`, `SHA256SUMS.txt`를 직접 발행합니다. 이때 `release-mono.yml`은 비발행 검증만 실행합니다. 자동 발행을 켠 경우에는 태그 푸시만으로 `release-mono.yml`이 재현 빌드와 발행을 실행하며, 최신 릴리스는 항상 Traject(Sans)에 남도록 `--latest=false`로 발행합니다.

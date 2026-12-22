@@ -9,7 +9,7 @@
 # - 수동 실행은 mode=verify-only(기본) 또는 publish를 받으며, publish도 opt-in이 활성일 때만 허용합니다.
 # - 최신 릴리스(releases/latest)는 Traject(Sans)에 남겨 두기 위해 항상 --latest=false로 발행하고,
 #   0.x 파일럿은 프리릴리스로 발행합니다.
-# - TrajectVariable*, Traject-*.ttf, WOFF2, CSS 등 Sans 파일은 어떤 단계에서도 아카이브에 넣지 않습니다.
+# - TrajectVariable*, Traject-*.ttf, Sans WOFF2와 CSS 등 Sans 파일은 어떤 단계에서도 아카이브에 넣지 않습니다.
 name: Release Traject Mono
 
 on:
@@ -120,7 +120,7 @@ jobs:
           python-version: "3.14"
 
       - name: Install pinned build toolchain
-        run: python -m pip install "fonttools==4.69.1" "skia-pathops==0.9.2" "numpy==2.5.5" "uharfbuzz==0.57.0" "brotli==1.2.1" "pyyaml>=6"
+        run: python -m pip install "fonttools==4.69.1" "brotli==1.2.1" "pyyaml>=6"
 
       - name: Fetch Mono build input (fail-closed)
         env:
@@ -147,11 +147,11 @@ jobs:
           set -euo pipefail
           dist="$RUNNER_TEMP/mono-release/dist"
           ls -la "$dist"
-          if ls "$dist" | grep -E 'TrajectVariable|^Traject-|TrajectSans|\.woff2$|\.css$'; then
+          if ls "$dist" | grep -E 'TrajectVariable|^Traject-|TrajectSans'; then
             echo "::error::Mono 릴리스 에셋에 Sans 파일이 있습니다"
             exit 1
           fi
-          if unzip -Z1 "$dist"/TrajectMono-v*.zip | grep -E 'TrajectVariable|/Traject-|\.woff2$|\.css$'; then
+          if unzip -Z1 "$dist"/TrajectMono-v*.zip | grep -E 'TrajectVariable|/Traject-|/traject(-lite|-static|-fallback|-dynamic-subset)?\.css$|dynamic-subset/'; then
             echo "::error::Mono 아카이브에 Sans 항목이 있습니다"
             exit 1
           fi
@@ -178,6 +178,7 @@ jobs:
             --latest=false \
             $pre \
             "$dist/TrajectMono-v$ver.zip" \
-            "$dist/TrajectMonoPilot-Regular.ttf" \
-            "$dist/TrajectMonoPilot-Bold.ttf" \
+            "$dist/TrajectMono-Regular.ttf" \
+            "$dist/TrajectMono-Medium.ttf" \
+            "$dist/TrajectMono-Bold.ttf" \
             "$dist/SHA256SUMS.txt"

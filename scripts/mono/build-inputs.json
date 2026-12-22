@@ -1,41 +1,15 @@
 {
-  "description": "Traject Mono Pilot 0.1.0 재현 빌드 입력 고정 목록. 비공개 작업 공간 루트 기준 상대 경로와 SHA-256입니다. 하나라도 없거나 다르면 빌드와 발행을 차단합니다.",
-  "version": "0.1.0",
-  "entry": "scripts/traject_mono/pilot_build.py",
-  "source_date_epoch": 1797580430,
+  "description": "Traject Mono 0.8.0 재현 빌드 입력 고정 목록. 비공개 작업 공간 루트 기준 상대 경로와 SHA-256입니다. 하나라도 없거나 다르면 빌드와 발행을 차단합니다.",
+  "version": "0.8.0",
+  "base": "build/traject-mono/pilot-0.7/fonts",
   "toolchain": {
     "python": "3.14",
     "fonttools": "4.69.1",
-    "skia-pathops": "0.9.2",
-    "numpy": "2.5.5",
-    "uharfbuzz": "0.57.0"
+    "brotli": "1.2.1"
   },
   "files": {
-    "build/traject-1.3/Traject_1.3.ttf": "62c670b6232ff7d661903f52a438b6cb5db17e21ade220fd1d3e061b1f3af8b6",
-    "build/traject-1.3/static/Traject-Bold.ttf": "0e96a55067c36d762d59735e93db42d2be3f8441316c418a3f916d71a25167d8",
-    "build/traject-1.3/static/Traject-Regular.ttf": "30999928b2025f973df0636773c4cb079876cda3fdb29d671cf1d771d525e1fb",
-    "build/traject-mono/logs-g1-g3/g1g3-build.json": "8420c989c4ee54398a30c3a3f05b1e89513bf2f57742144fce4e2daf2d644c9a",
-    "build/traject-mono/pilot/logs/marks-choice.json": "01e45fbe91a007f349de23d9d16f882ab2657cf60e7033af58a9f8d10fee8fe3",
-    "scripts/traject_mono/g1g3_lib.py": "8f13f2347be67676c076dd7dd5a6a2c86be5aab0c404770ab6c5db9db22f3f18",
-    "scripts/traject_mono/g1g3_symbols.py": "d4435f600efe75ee2fc1b8e47c280138f7509b1b721cb47b5255dd8575301cd7",
-    "scripts/traject_mono/g2plus_build.py": "91ac5919f82a6637a431d9b366707ef7ae2b8fcda0204f13bb4ae789810ddcd9",
-    "scripts/traject_mono/g2plus_lib.py": "22521a7efd3397ad20643045c9eda933c3ea16bbc7c4c988af7f557ba82c0a13",
-    "scripts/traject_mono/g2plus_pixels.py": "be7c93a9330cfd7a28fb8c5a6bff6953980742e65d55f22b726dd8162957ed42",
-    "scripts/traject_mono/g2sym_build.py": "5969c4b5d99996334dbe4cab8478a1106ce2eb12bf6fc13bb101fbe151eb0178",
-    "scripts/traject_mono/g2sym_lib.py": "3d55cb409dc7c6e90c177b9c2412a0ae60fa64571d083852e082306cee2e8841",
-    "scripts/traject_mono/g2sym_measure.py": "8912e8c01695e5a70b951bc8a35e1680f5155ad2311684f4ce66626a353a5281",
-    "scripts/traject_mono/g2sym_pixels.py": "eac835ccf133e4e80679f9164aa38ad6d72b8ed43d7a4841f61be86cd1426922",
-    "scripts/traject_mono/geist_condense.py": "a3ef5b086091031cb3a003c6b480954d86d803efbadfd6fc6fd94959a4128105",
-    "scripts/traject_mono/geometry.py": "443bbe19eebe6ca371020fcd1ae0aa6bd711a1772f66ae6d9cdd8834c203cca7",
-    "scripts/traject_mono/m1m5_lib.py": "a75a8730958a9c3856411b8639a30dba7c3d6bc4ba6c37c76b6c6effbe69838d",
-    "scripts/traject_mono/mono_lib.py": "d8c2f21090fb96ec0b3e949a9cb766b9eaefdf1d860e6c4076ff07a7bdb2e58b",
-    "scripts/traject_mono/pilot_build.py": "5cda00785421566f16d0b3ddbe32819627dd8d1affdad65cd8743d96addcb1be",
-    "scripts/traject_mono/pilot_lib.py": "3633bf64d333e37f8d00f42e29a3dc9bd0ed6f9ff5d06271651d66a6bf6c5a8c",
-    "scripts/traject_mono/pilot_marks.py": "8c399fc653e470a32e3f2d5b3f8253e530ef29399d2c2b034204e224e7ddb443",
-    "sources/traject-mono/custom-g1-g3/geist/GeistMono-G2-U550-S400.ttf": "a5722dabd6fcbdc4e4c73096680740a1fcc23a2516fbc4775fa88c7338beb0a8",
-    "sources/traject-mono/custom-g1-g3/geist/GeistMono-G2-U550-S700.ttf": "22ecd8c957bcf79d62f43834ec9f6689dd8aac6a3af33c91b0835852717061d5",
-    "sources/traject-mono/custom-g2-c1plus/TMG2P-C1Plus-G2-U550-S400.ttf": "ac04974b5bee944217c948cd82cea016b51746d92012cf0c1dfae612998837f5",
-    "sources/traject-mono/custom-g2-c1plus/TMG2P-C1Plus-G2-U550-S700.ttf": "e516ff3b9fec54daae06fb5359c908593583b7f8bc39304df50b7145040cc677",
-    "sources/traject-mono/raw/geist/extracted/geist-font/GeistMono/variable/GeistMono[wght].ttf": "12c9e2219aee52933fcd7d75dbd41884c0cd470144d7d3f89fb302f332c1f8d2"
+    "build/traject-mono/pilot-0.7/fonts/TrajectMonoPilot-Regular.ttf": "e70d529ef534f79669a596ab97b4e7082f10525012fed7edea271d14e1a41291",
+    "build/traject-mono/pilot-0.7/fonts/TrajectMonoPilot-Medium.ttf": "ccff4048f494d66d13a7ea8a9d22851ced6a03ab2690f176fb55e6f2c315a67a",
+    "build/traject-mono/pilot-0.7/fonts/TrajectMonoPilot-Bold.ttf": "20659d3f7734f0e7744d73b4a3632352bafcb3b590437b5f31537e6f5cc37c2a"
   }
 }

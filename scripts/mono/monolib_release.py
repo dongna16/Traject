@@ -1,9 +1,8 @@
 """Traject Mono 빌드 입력 점검, 재현 빌드, 검증, 패키징 공용 함수.
 
-Mono 바이너리는 비공개 작업 공간의 파일럿 파이프라인(scripts/traject_mono/pilot_build.py)이 Geist Mono G2 작업 TTF,
-C1+ 기호 보완 TTF, Traject 1.3 정적 한글 TTF 등을 조립해 만듭니다. 필요한 파이프라인 모듈과 입력 파일은
-scripts/mono/build-inputs.json에 경로와 SHA-256으로 고정해 두었고, 하나라도 없거나 다르면 빌드와 발행을 차단합니다.
-재현 빌드는 작업 공간 원본에 절대 쓰지 않도록 쓰기 감시(audit hook)를 걸고 출력 경로만 바꿔 실행합니다.
+0.8.0은 확정한 0.700 TTF 세 개(비공개 작업 공간)의 이름과 판 번호만 scripts/mono/rename.py로 바꿔 만듭니다. 0.700 입력의
+경로와 SHA-256, 도구 버전은 scripts/mono/build-inputs.json에 고정해 두었고, 하나라도 없거나 다르면 빌드와 발행을 차단합니다.
+웹 파일(WOFF2, CSS)은 scripts/mono/web.py가 TTF에서 만듭니다.
 """
 from __future__ import annotations
 
@@ -12,23 +11,27 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+sys.path.insert(1, str(Path(__file__).resolve().parent))
 import traject_common as C  # noqa: E402
 
 TAG_PREFIX = "mono-v"
 MONO = C.REPO / "mono"
 MANIFEST = MONO / "manifest.json"
 BUILD_INPUTS = Path(__file__).resolve().parent / "build-inputs.json"
-ENTRY = "scripts/traject_mono/pilot_build.py"
+PS = "TrajectMono"
+FAMILY = "Traject Mono"
 ALLOWED_WIDTHS = {0, 550, 1100}
 LICENSE_LINES = [
-    "Copyright (c) 2026 Kim Dongyoung (Traject Mono Pilot).",
+    "Copyright (c) 2026 Kim Dongyoung (Traject Mono).",
     "Copyright (c) 2026 Kim Dongyoung (Traject).",
     "Copyright 2024 The Asta Sans Project Authors (https://github.com/42dot/Asta-Sans).",
     "Copyright 2026 The Geist Project Authors (https://github.com/vercel/geist-font).",
     "Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)",
+    "Copyright (c) 2015-2026, Renzhi Li (aka. Belleve Invis) (https://github.com/be5invis/Iosevka)",
 ]
 
 
@@ -40,7 +43,7 @@ def toolchain() -> dict:
     from importlib import metadata
 
     out = {"python": f"{sys.version_info.major}.{sys.version_info.minor}"}
-    for pkg in ("fonttools", "skia-pathops", "numpy", "uharfbuzz"):
+    for pkg in ("fonttools", "brotli"):
         try:
             out[pkg] = metadata.version(pkg)
         except metadata.PackageNotFoundError:
@@ -59,8 +62,6 @@ def check_inputs(source, inputs_path: Path = BUILD_INPUTS, allow_toolchain_drift
         return [f"입력 고정 목록이 없습니다: {inputs_path}"]
     spec = C.load_json(inputs_path)
     problems = []
-    if not (source / spec["entry"]).is_file():
-        problems.append(f"빌드 진입점 없음: {spec['entry']}")
     for rel, exp in spec["files"].items():
         p = source / rel
         if not p.is_file():
@@ -77,7 +78,7 @@ def check_inputs(source, inputs_path: Path = BUILD_INPUTS, allow_toolchain_drift
 
 def require_inputs(source, inputs_path: Path = BUILD_INPUTS, allow_toolchain_drift: bool = False) -> Path:
     problems = check_inputs(source, inputs_path, allow_toolchain_drift)
-    problems.sort(key=lambda x: 0 if ("불일치" in x or "진입점" in x or "경로" in x) else 1)   # 변조와 도구 차이를 먼저 보고
+    problems.sort(key=lambda x: 0 if ("불일치" in x or "경로" in x) else 1)   # 변조와 도구 차이를 먼저 보고
     if problems:
         more = f" 외 {len(problems) - 8}건" if len(problems) > 8 else ""
         raise C.FailClosed("Mono 발행 차단: " + "; ".join(problems[:8]) + more)
@@ -85,95 +86,24 @@ def require_inputs(source, inputs_path: Path = BUILD_INPUTS, allow_toolchain_dri
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# 재현 빌드(원본 쓰기 금지 감시)
-
-_WRITE_EVENTS = {"os.remove", "os.rename", "os.rmdir", "os.mkdir", "os.truncate", "shutil.rmtree", "shutil.move",
-                 "os.chmod", "os.utime", "os.symlink", "os.link"}
+# 재현 빌드
 
 
-def _is_write_mode(mode, flags) -> bool:
-    if isinstance(mode, str):
-        return any(c in mode for c in "wax+")
-    if isinstance(flags, int):
-        return bool(flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND))
-    return False
+def run_build(source: Path, out_dir: Path, inputs_path: Path = BUILD_INPUTS) -> dict:
+    """고정한 0.700 TTF의 이름과 판 번호를 바꿔 <out_dir>/fonts에 쓴다. 입력 작업 공간에는 쓰지 않는다."""
+    import rename
 
-
-def run_pilot_build(source: Path, out_dir: Path, trace: bool = False) -> dict:
-    """작업 공간의 pilot_build를 출력 경로만 바꿔 실행한다. 작업 공간 안 쓰기는 PermissionError로 막는다.
-    한 프로세스에서 한 번만 호출할 수 있다(audit hook은 해제할 수 없음)."""
-    source = Path(source).resolve()
-    out_dir = Path(out_dir).resolve()
+    source, out_dir = Path(source).resolve(), Path(out_dir).resolve()
     if source == out_dir or source in out_dir.parents:
         raise C.FailClosed("출력 경로가 입력 작업 공간 안에 있습니다")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    reads: set[str] = set()
-    blocked: list[str] = []
-    src_str = str(source) + os.sep
-
-    def norm(p):
-        try:
-            return os.path.abspath(os.fsdecode(p))
-        except Exception:
-            return None
-
-    def hook(event, args):
-        if event == "open":
-            path = norm(args[0]) if args and isinstance(args[0], (str, bytes, os.PathLike)) else None
-            if path and path.startswith(src_str):
-                mode = args[1] if len(args) > 1 else None
-                flags = args[2] if len(args) > 2 else None
-                if _is_write_mode(mode, flags):
-                    blocked.append(path)
-                    raise PermissionError(f"입력 작업 공간 쓰기 차단: {path}")
-                reads.add(path)
-        elif event in _WRITE_EVENTS:
-            for a in args:
-                if isinstance(a, (str, bytes, os.PathLike)):
-                    path = norm(a)
-                    if path and (path + os.sep).startswith(src_str):
-                        blocked.append(f"{event} {path}")
-                        raise PermissionError(f"입력 작업 공간 변경 차단: {event} {path}")
-
-    sys.dont_write_bytecode = True
-    # 작업 공간 __pycache__의 .pyc 대신 .py 원본을 읽게 한다(입력 고정 목록이 .py 원본을 가리키도록)
-    sys.pycache_prefix = str(out_dir / ".pycache-unused")
-    sys.addaudithook(hook)
-    scripts_dir = source / "scripts/traject_mono"
-    here = {str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1] / "common")}
-    sys.path[:] = [p for p in sys.path if p not in here]      # 이 저장소 모듈 이름이 작업 공간 모듈을 가리지 않게
-    sys.path.insert(0, str(scripts_dir))
-    import pilot_lib as L  # noqa: E402  (작업 공간 모듈)
-
-    if Path(L.ROOT).resolve() != source:
-        raise C.FailClosed(f"파이프라인 ROOT {L.ROOT}가 입력 경로 {source}와 다릅니다")
-    L.PILOT = out_dir
-    L.FONTS = out_dir / "fonts"
-    L.LOGS = out_dir / "logs"
-    L.WORK = out_dir / "logs/work"
-    L.BUILD_JSON = out_dir / "logs/pilot-build.json"
-    _rel = L.rel
-
-    def rel(p):  # 출력이 작업 공간 밖에 있으므로 상대 경로 대신 절대 경로를 기록
-        try:
-            return _rel(p)
-        except ValueError:
-            return str(Path(p).resolve())
-
-    L.rel = rel
-    import pilot_build as PB  # noqa: E402
-
-    PB.main()
-    fonts = {s: out_dir / "fonts" / f"TrajectMonoPilot-{s}.ttf" for s in C.MONO_STYLES}
-    rels = sorted(r for r in (Path(p).relative_to(source).as_posix() for p in reads)
-                  if not (r.startswith("venv/") or "/__pycache__/" in r or r.endswith(".pyc")))
-    return {"source": str(source), "out_dir": str(out_dir), "fonts": {s: str(p) for s, p in fonts.items()},
-            "sha256": {s: C.sha256_file(p) for s, p in fonts.items()}, "inputs_read": rels if trace else len(rels),
-            "blocked_writes": blocked, "toolchain": toolchain(), "source_date_epoch": os.environ.get("SOURCE_DATE_EPOCH")}
+    base = source / C.load_json(inputs_path)["base"]
+    sha = rename.build(base, out_dir / "fonts")
+    return {"source": str(source), "out_dir": str(out_dir), "sha256": sha, "toolchain": toolchain()}
 
 
 # ---------------------------------------------------------------------------------------------------------------------
 # 검증
+
 
 def verify_fonts(fonts_dir: Path, manifest: dict, check_hashes: bool = True) -> dict:
     exp = manifest["expected"]
@@ -188,8 +118,9 @@ def verify_fonts(fonts_dir: Path, manifest: dict, check_hashes: bool = True) -> 
         m["advance_width_set"] = sorted(widths)
         rep["fonts"][p.name] = m
         n = m["names"]
-        want = {1: exp["family"], 2: spec["subfamily"], 4: f"{exp['family']} {spec['subfamily']}", 5: exp["version_string"],
-                6: spec["postscript"]}
+        want = {1: spec["family"], 2: spec["subfamily"], 4: spec["fullname"], 5: exp["version_string"], 6: spec["postscript"]}
+        if spec["family"] != exp["family"]:
+            want.update({16: exp["family"], 17: style})
         for i, v in want.items():
             if n.get(i) != v:
                 errors.append(f"{p.name}: name {i} {n.get(i)!r} != {v!r}")
@@ -241,7 +172,7 @@ def verify_package_dir(mono_dir: Path = MONO, version: str | None = None) -> dic
         head = t.split("\n\n", 1)[0].splitlines()
         rep["LICENSE"] = {"sha256": C.sha256_file(lic), "copyright_lines": head}
         if head != LICENSE_LINES:
-            errors.append("mono/LICENSE 저작권 고지 5줄이 기대값과 다릅니다")
+            errors.append("mono/LICENSE 저작권 고지 6줄이 기대값과 다릅니다")
         root_lic = (C.REPO / "LICENSE").read_text(encoding="utf-8")
         if t.split("-----------------------------------------------------------", 1)[1] != \
                 root_lic.split("-----------------------------------------------------------", 1)[1]:
@@ -256,6 +187,7 @@ def verify_package_dir(mono_dir: Path = MONO, version: str | None = None) -> dic
                  if p.is_file() and C.forbidden_members([p.name], C.SANS_FORBIDDEN_IN_MONO)]
     if sans_like:
         errors.append(f"mono/에 Sans 파일: {sans_like}")
+    errors += verify_files(mono_dir, manifest)
     fr = verify_fonts(mono_dir / "fonts", manifest)
     rep["fonts"] = fr["fonts"]
     errors += fr["errors"]
@@ -268,6 +200,35 @@ def verify_package_dir(mono_dir: Path = MONO, version: str | None = None) -> dic
     return rep
 
 
+def verify_files(mono_dir: Path, manifest: dict) -> list[str]:
+    """manifest.json과 SHA256SUMS.txt의 해시, TTF에서 다시 만든 WOFF2와 CSS의 일치를 확인한다."""
+    import web
+
+    errors = []
+    for rel, fe in manifest["files"].items():
+        p = mono_dir / rel
+        if not p.is_file() or p.stat().st_size != fe["bytes"] or C.sha256_file(p) != fe["sha256"]:
+            errors.append(f"manifest.json과 다른 파일: {rel}")
+    sums = mono_dir / "SHA256SUMS.txt"
+    if not sums.is_file() or sums.read_text(encoding="utf-8") != sha256sums(mono_dir, manifest):
+        errors.append("SHA256SUMS.txt가 파일과 다릅니다")
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            for p in web.build(mono_dir, Path(tmp)):
+                rel = p.relative_to(tmp).as_posix()
+                have = mono_dir / "web" / rel
+                if not have.is_file() or have.read_bytes() != p.read_bytes():
+                    errors.append(f"web/{rel}이 TTF에서 다시 만든 결과와 다릅니다")
+        except (OSError, ImportError) as e:
+            errors.append(f"웹 파일 재생성 실패: {e}")
+    return errors
+
+
+def sha256sums(mono_dir: Path, manifest: dict) -> str:
+    rels = sorted([*manifest["files"], "manifest.json"])
+    return "".join(f"{C.sha256_file(mono_dir / r)}  {r}\n" for r in rels)
+
+
 def compare_builds(rebuilt_dir: Path, committed_dir: Path) -> dict:
     """재현 빌드 결과와 저장소 폰트를 비교한다. 바이트 일치 여부와, 다르면 head 생성/수정 시각과 checkSumAdjustment를 뺀
     모든 테이블, 글리프 윤곽, 폭, name, cmap 일치 여부를 기록한다."""
@@ -275,7 +236,7 @@ def compare_builds(rebuilt_dir: Path, committed_dir: Path) -> dict:
 
     out = {}
     for s in C.MONO_STYLES:
-        name = f"TrajectMonoPilot-{s}.ttf"
+        name = f"{PS}-{s}.ttf"
         a, b = Path(rebuilt_dir) / name, Path(committed_dir) / name
         r = {"rebuilt_sha256": C.sha256_file(a), "committed_sha256": C.sha256_file(b), "rebuilt_bytes": a.stat().st_size,
              "committed_bytes": b.stat().st_size}
@@ -332,7 +293,7 @@ def package(mono_dir: Path, version: str, out_dir: Path) -> dict:
         raise C.FailClosed(f"Mono 아카이브에 Sans 항목: {forbidden}")
     assets = [zpath]
     for s in C.MONO_STYLES:
-        dst = out_dir / f"TrajectMonoPilot-{s}.ttf"
+        dst = out_dir / f"{PS}-{s}.ttf"
         shutil.copyfile(mono_dir / "fonts" / dst.name, dst)
         assets.append(dst)
     (out_dir / "SHA256SUMS.txt").write_text("".join(f"{C.sha256_file(a)}  {a.name}\n" for a in assets))
@@ -341,26 +302,31 @@ def package(mono_dir: Path, version: str, out_dir: Path) -> dict:
     return summ
 
 
-def manifest_from(mono_dir: Path, version: str, status: str = "pilot") -> dict:
-    """mono/manifest.json 생성(현재 폰트와 LICENSE의 실측값으로)."""
+def manifest_files(mono_dir: Path) -> list[str]:
+    return ([f"fonts/{PS}-{s}.ttf" for s in C.MONO_STYLES] + [f"web/woff2/{PS}-{s}.woff2" for s in C.MONO_STYLES]
+            + ["web/traject-mono.css", "LICENSE", "README.md", "CHANGELOG.md"])
+
+
+def manifest_from(mono_dir: Path, version: str, status: str = "pre-release") -> dict:
+    """mono/manifest.json 생성(현재 파일의 실측값으로)."""
     mono_dir = Path(mono_dir)
     fv = C.font_version(version)
     styles = {}
     for s in C.MONO_STYLES:
-        styles[s] = {"file": f"fonts/TrajectMonoPilot-{s}.ttf", "subfamily": s, "postscript": f"TrajectMonoPilot-{s}",
-                     "usWeightClass": 700 if s == "Bold" else 400}
-    files = {}
-    for rel in [f"fonts/TrajectMonoPilot-{s}.ttf" for s in C.MONO_STYLES] + ["LICENSE"]:
-        p = mono_dir / rel
-        files[rel] = {"bytes": p.stat().st_size, "sha256": C.sha256_file(p)}
+        medium = s == "Medium"
+        styles[s] = {"file": f"fonts/{PS}-{s}.ttf", "family": f"{FAMILY} Medium" if medium else FAMILY,
+                     "subfamily": "Regular" if medium else s, "fullname": f"{FAMILY} {s}", "postscript": f"{PS}-{s}",
+                     "usWeightClass": C.MONO_STATIC_WEIGHTS[s]}
+    files = {rel: {"bytes": (mono_dir / rel).stat().st_size, "sha256": C.sha256_file(mono_dir / rel)}
+             for rel in manifest_files(mono_dir)}
     return {
-        "name": "Traject Mono Pilot",
+        "name": FAMILY,
         "version": version,
         "status": status,
         "tag": f"{TAG_PREFIX}{version}",
         "license": "OFL-1.1",
         "expected": {
-            "family": "Traject Mono Pilot",
+            "family": FAMILY,
             "version_string": f"Version {fv}",
             "font_version": fv,
             "isFixedPitch": 1,
@@ -370,6 +336,13 @@ def manifest_from(mono_dir: Path, version: str, status: str = "pilot") -> dict:
         },
         "files": files,
     }
+
+
+def write_manifest(mono_dir: Path, version: str) -> None:
+    """manifest.json과 SHA256SUMS.txt를 다시 쓴다."""
+    mono_dir = Path(mono_dir)
+    write_json(mono_dir / "manifest.json", manifest_from(mono_dir, version))
+    (mono_dir / "SHA256SUMS.txt").write_text(sha256sums(mono_dir, load_manifest(mono_dir)), encoding="utf-8")
 
 
 def write_json(path: Path, obj) -> None:

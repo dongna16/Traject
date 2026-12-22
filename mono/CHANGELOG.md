@@ -4,6 +4,20 @@ Traject Mono(코드 편집기와 터미널용 고정폭 서체)의 버전별 변
 
 Traject(Sans)의 변경 사항은 저장소 루트의 [`CHANGELOG.md`](../CHANGELOG.md)에 별도로 기록합니다.
 
+## [0.8.0]
+
+- 이름에서 `Pilot`을 뺐습니다. 패밀리 `Traject Mono`, PostScript `TrajectMono-{Regular,Medium,Bold}`, 파일 `TrajectMono-{Regular,Medium,Bold}.ttf`, 판 번호 `Version 0.800`입니다. `Traject Mono Pilot`과는 별도의 글꼴이므로 앱의 글꼴 설정을 바꿔야 합니다.
+- `Medium`(500) 굵기를 추가해 세 굵기를 제공합니다.
+- 문자 매핑이 12,419자에서 12,797자로, 글리프가 12,684개에서 13,050개로 늘었습니다. 삭제한 문자는 없습니다.
+- 그리스 대문자, 점자 256자, 터미널 도구에서 쓰는 도형, 별표, 체크 상자, `❯`를 추가했습니다.
+- `‰`, `⌫`, `⌦`를 작은 크기에서 더 잘 구분되도록 다시 그렸고, 가로 화살표의 세로 위치를 조정했습니다.
+- 소문자 `l`의 기본 모양을 바꿨습니다. 이전 모양은 `ss03`으로 사용할 수 있습니다.
+- 밑줄의 위치와 두께를 조정했습니다.
+- 전체 WOFF2 세 개, CSS(`web/traject-mono.css`), 대체 글꼴 폭과 줄 높이 보정을 추가했습니다.
+- `name` 표에 설명과 URL을 추가하고, 저작권 고지에 Iosevka를 추가했습니다.
+- `0.7.0`과 비교하면 글자 모양, 폭, 문자 매핑, 기능, 세로 지표는 동일합니다.
+- `mono-v0.8.0` 태그의 사전 릴리스로 배포합니다(최신 릴리스 지정은 Traject에 유지).
+
 ## [0.2.0] - 2026-12-20 (Pilot)
 
 - 정적 `Regular`(400)와 `Bold`(700) 구성, 파일 이름 `TrajectMonoPilot-{Regular,Bold}.ttf`, 패밀리 이름 `Traject Mono Pilot`은 그대로입니다. 폰트 내부 버전은 `Version 0.200`(`head.fontRevision` 0.200)입니다.
@@ -27,5 +41,6 @@ Traject(Sans)의 변경 사항은 저장소 루트의 [`CHANGELOG.md`](../CHANGE
 - 커닝과 칸 수를 바꾸는 합자는 넣지 않았고, 힌팅 없이(`gasp` 0x000F) 배포합니다.
 - `mono-v0.1.0` 태그의 사전 릴리스로 공개했습니다(최신 릴리스 지정은 Traject에 유지).
 
+[0.8.0]: https://github.com/dongna16/Traject/releases/tag/mono-v0.8.0
 [0.2.0]: https://github.com/dongna16/Traject/releases/tag/mono-v0.2.0
 [0.1.0]: https://github.com/dongna16/Traject/releases/tag/mono-v0.1.0
