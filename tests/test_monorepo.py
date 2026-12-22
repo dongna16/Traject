@@ -320,7 +320,7 @@ class Workflows(unittest.TestCase):
 
 
 class MonoReleaseLinks(unittest.TestCase):
-    """공개 후 문서의 Mono 사전 릴리스 링크가 현재 버전 태그만 가리키는지 확인한다."""
+    """공개 후 문서의 Mono 릴리스 링크가 현재 버전 태그만 가리키고, 과거 링크에는 태그가 있는지 확인한다."""
 
     def docs(self):
         return {n: (REPO / n).read_text(encoding="utf-8") for n in ("README.md", "README.en.md", "mono/README.md", "mono/CHANGELOG.md")}
@@ -343,6 +343,11 @@ class MonoReleaseLinks(unittest.TestCase):
         bad = dict(good, **{"mono/CHANGELOG.md": good["mono/CHANGELOG.md"].replace(f"[{v}]: ", "[x]: ")})
         self.assertTrue(K.mono_release_link_errors(bad, v))
         self.assertTrue(K.mono_release_link_errors(good, "9.9.9"))
+        tags = ["mono-v0.1.0", "mono-v0.2.0", "mono-v0.8.0"]
+        self.assertEqual(K.mono_release_link_errors(good, v, tags), [])
+        ghost = "[0.9.0]: https://github.com/dongna16/Traject/releases/tag/mono-v0.9.0"
+        bad = dict(good, **{"mono/CHANGELOG.md": good["mono/CHANGELOG.md"] + f"\n{ghost}\n"})
+        self.assertIn("mono/CHANGELOG.md: 태그가 없는 릴리스 링크 mono-v0.9.0", K.mono_release_link_errors(bad, v, tags))
         self.assertTrue(K.mono_tag_ok(["mono-v0.1.0"], "0.2.0"))
         self.assertFalse(K.mono_tag_ok(["mono-v0.1.0", "mono-v0.3.0"], "0.2.0"))
 

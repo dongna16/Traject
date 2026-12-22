@@ -1,6 +1,6 @@
 {
-  "description": "Traject Mono 0.8.0 재현 빌드 입력 고정 목록. 비공개 작업 공간 루트 기준 상대 경로와 SHA-256입니다. 하나라도 없거나 다르면 빌드와 발행을 차단합니다.",
-  "version": "0.8.0",
+  "description": "Traject Mono 1.0.0 재현 빌드 입력 고정 목록. 비공개 작업 공간 루트 기준 상대 경로와 SHA-256입니다. 하나라도 없거나 다르면 빌드와 발행을 차단합니다.",
+  "version": "1.0.0",
   "base": "build/traject-mono/pilot-0.7/fonts",
   "toolchain": {
     "python": "3.14",

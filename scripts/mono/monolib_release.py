@@ -1,6 +1,6 @@
 """Traject Mono 빌드 입력 점검, 재현 빌드, 검증, 패키징 공용 함수.
 
-0.8.0은 확정한 0.700 TTF 세 개(비공개 작업 공간)의 이름과 판 번호만 scripts/mono/rename.py로 바꿔 만듭니다. 0.700 입력의
+1.0.0은 확정한 0.700 TTF 세 개(비공개 작업 공간)의 이름과 판 번호만 scripts/mono/rename.py로 바꿔 만듭니다. 0.700 입력의
 경로와 SHA-256, 도구 버전은 scripts/mono/build-inputs.json에 고정해 두었고, 하나라도 없거나 다르면 빌드와 발행을 차단합니다.
 웹 파일(WOFF2, CSS)은 scripts/mono/web.py가 TTF에서 만듭니다.
 """
@@ -200,6 +200,16 @@ def verify_package_dir(mono_dir: Path = MONO, version: str | None = None) -> dic
     return rep
 
 
+def woff2_content(path: Path):
+    """WOFF2의 압축을 푼 내용(글꼴 표, 메타데이터). 압축 방식의 차이는 포함하지 않는다."""
+    from fontTools.ttLib import TTFont
+
+    f = TTFont(path)
+    meta = f.reader.flavorData
+    return (f.flavor, f.sfntVersion, {t: f.reader[t] for t in f.reader.keys()},
+            meta.metaData, meta.privData)
+
+
 def verify_files(mono_dir: Path, manifest: dict) -> list[str]:
     """manifest.json과 SHA256SUMS.txt의 해시, TTF에서 다시 만든 WOFF2와 CSS의 일치를 확인한다."""
     import web
@@ -217,7 +227,11 @@ def verify_files(mono_dir: Path, manifest: dict) -> list[str]:
             for p in web.build(mono_dir, Path(tmp)):
                 rel = p.relative_to(tmp).as_posix()
                 have = mono_dir / "web" / rel
-                if not have.is_file() or have.read_bytes() != p.read_bytes():
+                # WOFF2의 Brotli 압축 바이트는 운영체제와 CPU에 따라 다를 수 있어 압축을 푼 표를 비교합니다.
+                # 커밋된 파일의 바이트는 위의 manifest.json 해시가 고정합니다.
+                same = have.is_file() and (woff2_content(have) == woff2_content(p) if p.suffix == ".woff2"
+                                           else have.read_bytes() == p.read_bytes())
+                if not same:
                     errors.append(f"web/{rel}이 TTF에서 다시 만든 결과와 다릅니다")
         except (OSError, ImportError) as e:
             errors.append(f"웹 파일 재생성 실패: {e}")
@@ -307,7 +321,7 @@ def manifest_files(mono_dir: Path) -> list[str]:
             + ["web/traject-mono.css", "LICENSE", "README.md", "CHANGELOG.md"])
 
 
-def manifest_from(mono_dir: Path, version: str, status: str = "pre-release") -> dict:
+def manifest_from(mono_dir: Path, version: str, status: str = "stable") -> dict:
     """mono/manifest.json 생성(현재 파일의 실측값으로)."""
     mono_dir = Path(mono_dir)
     fv = C.font_version(version)
