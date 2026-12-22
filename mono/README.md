@@ -40,6 +40,7 @@ ZIP을 푼 뒤 `fonts/` 폴더의 TTF 세 개를 설치합니다. 설치한 뒤�
 2. 편집기와 터미널의 글꼴 설정에서 `Traject Mono Pilot`을 `Traject Mono`로 바꿉니다. `Traject Mono Pilot Medium`을 지정했다면 `Traject Mono Medium`으로 바꿉니다.
 3. 앱을 다시 실행해 새 글꼴이 적용된 것을 확인합니다.
 4. `TrajectMonoPilot-*.ttf`를 서체 관리자(macOS)나 설정의 글꼴 화면(Windows)에서 따로 제거합니다.
+5. Windows에서는 제거한 직후에도 브라우저 등이 이전 글꼴을 계속 표시할 수 있습니다. 로그아웃하거나 다시 시작하면 반영됩니다.
 
 ## 편집기와 터미널 설정
 
