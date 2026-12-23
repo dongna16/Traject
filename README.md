@@ -7,6 +7,8 @@
   <img width="100%" alt="Traject" src="./docs/images/header-light.svg">
 </picture>
 
+[![npm](https://img.shields.io/npm/v/traject-font)](https://www.npmjs.com/package/traject-font)
+
 Traject는 비영리 IT 커뮤니티 젝트(JECT)의 공식 서체입니다.
 
 완성형 한글 11,172자, 라틴 문자, 숫자, 기호를 아울러 총 13,971자(14,808글리프)를 수록했으며, `300 (Light)`부터 `800 (ExtraBold)`까지 6가지 정적 굵기와 단일 가변 폰트로 제공합니다.
@@ -15,7 +17,7 @@ Traject는 비영리 IT 커뮤니티 젝트(JECT)의 공식 서체입니다.
 
 | 서체 | 버전 | 용도 | 다운로드 |
 |---|---|---|---|
-| Traject | `v1.8.0` | 본문, UI, 브랜드 그래픽(한글과 라틴 가변 산세리프, 굵기 300~800) | [최신 버전](https://github.com/dongna16/Traject/releases/latest), [jsDelivr CDN](https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.8.0/web/traject-lite.css) |
+| Traject | `v1.8.0` | 본문, UI, 브랜드 그래픽(한글과 라틴 가변 산세리프, 굵기 300~800) | [최신 버전](https://github.com/dongna16/Traject/releases/latest), [jsDelivr CDN](https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.8.0/web/traject-lite.css), [npm](https://www.npmjs.com/package/traject-font) |
 | Traject Mono | `mono-v1.0.0` | 코드 편집기와 터미널(한글 1자가 영문 2자 폭인 고정폭, Regular, Medium, Bold) | [정식 릴리스](https://github.com/dongna16/Traject/releases/tag/mono-v1.0.0), 저장소 [`mono/fonts/`](./mono/fonts/) |
 
 이 문서는 Traject를 안내합니다. Traject Mono의 구성, 설치, 편집기 설정, 라이선스는 [`mono/README.md`](./mono/README.md)에서 확인할 수 있습니다.
@@ -59,6 +61,19 @@ Traject는 검증된 두 오픈소스 서체를 기반으로 SIL Open Font Licen
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.8.0/web/traject-lite.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.8.0/web/traject-fallback.css">
 ```
+
+npm 패키지 [`traject-font`](https://www.npmjs.com/package/traject-font)로도 설치할 수 있습니다. CDN과 npm 중 하나만 사용합니다.
+
+```sh
+pnpm add traject-font
+```
+
+```js
+import 'traject-font/lite.css';
+import 'traject-font/fallback.css';
+```
+
+어느 방법이든 글꼴은 다음과 같이 지정합니다.
 
 ```css
 body {
