@@ -7,6 +7,8 @@
   <img width="100%" alt="Traject" src="./docs/images/header-light.svg">
 </picture>
 
+[![npm](https://img.shields.io/npm/v/traject-font)](https://www.npmjs.com/package/traject-font)
+
 Traject is the official typeface of JECT, a non-profit IT community.
 
 The family encompasses all 11,172 modern Hangul syllables alongside Latin letters, figures, and symbols (13,971 characters and 14,808 glyphs in total), distributed as both a single variable font and six static weights ranging from `300 (Light)` to `800 (ExtraBold)`.
@@ -15,7 +17,7 @@ This repository hosts Traject and its monospaced companion, Traject Mono.
 
 | Typeface | Version | Use | Download |
 |---|---|---|---|
-| Traject | `v1.8.0` | Body text, UI, and brand graphics (variable Hangul and Latin sans-serif, weights 300–800) | [Latest release](https://github.com/dongna16/Traject/releases/latest), [jsDelivr CDN](https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.8.0/web/traject-lite.css) |
+| Traject | `v1.8.0` | Body text, UI, and brand graphics (variable Hangul and Latin sans-serif, weights 300–800) | [Latest release](https://github.com/dongna16/Traject/releases/latest), [jsDelivr CDN](https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.8.0/web/traject-lite.css), [npm](https://www.npmjs.com/package/traject-font) |
 | Traject Mono | `mono-v1.0.0` | Code editors and terminals (monospaced, one Hangul syllable spans two Latin cells, Regular, Medium, and Bold) | [Release](https://github.com/dongna16/Traject/releases/tag/mono-v1.0.0), repository [`mono/fonts/`](./mono/fonts/) |
 
 This document covers Traject. See [`mono/README.md`](./mono/README.md) (in Korean) for Traject Mono's files, installation, editor settings, and license.
@@ -59,6 +61,19 @@ Traject provides four web font bundles (a single-file `Lite` variable font, a fu
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.8.0/web/traject-lite.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dongna16/Traject@v1.8.0/web/traject-fallback.css">
 ```
+
+Traject is also available on npm as [`traject-font`](https://www.npmjs.com/package/traject-font). Use either the CDN or the npm package, not both.
+
+```sh
+pnpm add traject-font
+```
+
+```js
+import 'traject-font/lite.css';
+import 'traject-font/fallback.css';
+```
+
+Either way, apply the font as follows.
 
 ```css
 body {
